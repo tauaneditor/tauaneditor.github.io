@@ -1,0 +1,68 @@
+(() => {
+  const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, lean = navigator.connection?.saveData;
+  const hover = matchMedia("(hover: hover)").matches;
+
+  /* reveals */
+  const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  $$("[data-reveal]").forEach(el => { el.style.setProperty("--i", [...el.parentElement.children].filter(c => c.matches("[data-reveal]")).indexOf(el)); seen.observe(el); });
+
+  /* navigation: mark the section in view */
+  const links = $$(".nav nav a");
+  const where = new IntersectionObserver(list => list.forEach(e => {
+    const link = links.find(a => a.hash === "#" + e.target.id);
+    if (link) e.isIntersecting ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current");
+  }), { rootMargin: "-50% 0px -50% 0px" });
+  $$("main > section").forEach(s => where.observe(s));
+
+  /* the bar steps aside while reading down and returns on the way up */
+  const bar = $(".nav"); let last = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY; if (Math.abs(y - last) < 6) return;
+    bar.classList.toggle("away", y > last && y > 160); bar.classList.toggle("solid", y > 160); last = y;
+  }, { passive: true });
+
+  /* opening reel: silent, small file on phones, paused off screen */
+  const reel = $(".hero-reel video");
+  if (!calm && !lean) {
+    reel.src = innerWidth < 760 ? reel.dataset.reelSmall : reel.dataset.reel;
+    new IntersectionObserver(([e]) => (e.isIntersecting ? reel.play().catch(() => {}) : reel.pause())).observe(reel);
+  }
+
+  /* silent previews: on hover with a mouse, when centred on touch screens */
+  $$(".frame").forEach(frame => {
+    const clip = frame.querySelector("video");
+    const on = () => { if (calm || lean) return; if (!clip.src) clip.src = clip.dataset.preview; clip.play().then(() => frame.classList.add("is-previewing")).catch(() => {}); };
+    const off = () => { frame.classList.remove("is-previewing"); clip.pause(); };
+    if (hover) { frame.addEventListener("pointerenter", on); frame.addEventListener("pointerleave", off); frame.addEventListener("focus", on); frame.addEventListener("blur", off); }
+    else new IntersectionObserver(([e]) => (e.isIntersecting ? on() : off()), { rootMargin: "-45% 0px -45% 0px" }).observe(frame);
+    frame.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); off(); Viewer.open(frame.closest("[data-project]").id, { from: frame }); });
+  });
+  $$("[data-open]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); Viewer.open(a.dataset.open); }));
+
+  /* the real cut list of the VANTÉ commercial, in seconds */
+  const cuts = [0, 2, 3, 4, 5, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 23, 30], time = $("#shot-time"), row = $("#shots");
+  const stamp = s => "0:" + String(s).padStart(2, "0");
+  cuts.slice(0, -1).forEach((from, i) => {
+    const b = document.createElement("button"), img = new Image(640, 360);
+    b.type = "button"; b.className = "shot"; b.style.setProperty("--len", cuts[i + 1] - from);
+    b.setAttribute("aria-label", `Watch from shot ${i + 1}, ${stamp(from)}`);
+    img.loading = "lazy"; img.alt = ""; img.src = `images/cuts/${String(i + 1).padStart(2, "0")}.webp`;
+    b.append(img); row.append(b);
+    const tell = () => { time.textContent = `${stamp(from)} to ${stamp(cuts[i + 1])}`; };
+    b.addEventListener("pointerenter", tell); b.addEventListener("focus", tell);
+    b.addEventListener("click", () => Viewer.open("vante", { at: from, from: b }));
+  });
+  row.addEventListener("pointerleave", () => { time.textContent = ""; });
+
+  /* contact: links come from js/config.js */
+  const { email = "", instagram = "", whatsapp = "" } = window.SITE || {}, status = $(".contact-status");
+  const mail = email && `mailto:${email}?subject=${encodeURIComponent("New project")}`, insta = instagram && `https://www.instagram.com/${instagram.replace(/^@/, "")}/`;
+  const wire = { email: [mail, email], instagram: [insta, "@" + instagram.replace(/^@/, "")], whatsapp: [whatsapp && "https://wa.me/" + whatsapp.replace(/\D/g, ""), whatsapp], start: [mail || insta] };
+  $$("[data-contact]").forEach(a => {
+    const [href, label] = wire[a.dataset.contact];
+    if (href) { a.href = href; if (label) a.textContent = label; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } }
+    else a.addEventListener("click", e => { e.preventDefault(); status.textContent = "Contact details are coming soon."; });
+  });
+
+})();
