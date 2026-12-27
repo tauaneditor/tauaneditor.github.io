@@ -12,6 +12,10 @@ const ease = { out: t => 1 - Math.pow(1 - t, 4), in: t => t * t * t, io: t => (t
 
 /* ---------- cover art, drawn on canvas ---------- */
 const ART = {
+  horizon: { bg: "#174a3e", spine: "#174a3e", spineInk: "#f2c766", draw(x, w, h, im) {
+    x.fillStyle = "#174a3e"; x.fillRect(0, 0, w, h); const s = w * 1.3 / im.width; x.drawImage(im, 0, 0, im.width, 560, -w * .125, 0, im.width * s, 560 * s);
+    const g = x.createLinearGradient(0, h * .36, 0, h * .5); g.addColorStop(0, "rgba(23,74,62,0)"); g.addColorStop(1, "#174a3e"); x.fillStyle = g; x.fillRect(0, h * .36, w, h * .64);
+    x.fillStyle = "#f7ecd2"; x.textAlign = "center"; x.font = `${w * .33}px "Instrument Serif"`; x.fillText("Horizon", w / 2, h * .72); x.fillStyle = "#f2c766"; x.font = `${w * .115}px "Instrument Serif"`; spaced(x, "ESTATES", w / 2, h * .82, w * .045); } },
   "real-estate": { bg: "#f3ead9", ink: "#fff", spine: "#c2551d", spineInk: "#fff", draw(x, w, h, im) {
     fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(60,20,0,.85)", .5); x.fillStyle = "#fff"; x.font = `${w * .27}px "Instrument Serif"`; x.textAlign = "left";
     ["more", "than", "walls"].forEach((s, i) => x.fillText(s, w * .08, h * .69 + i * w * .215)); } },
@@ -122,7 +126,7 @@ async function start() {
   let osdKey = ""; const setOsd = (tl = "", tr = "", big = "", bl = "", tall = false) => { const k = [tl, tr, big, bl, tall].join("|"); if (k === osdKey) return; osdKey = k; const x = osdC.getContext("2d"); osdC.width = tall ? 776 : 1024; osdC.height = tall ? 1024 : 776; const w = osdC.width, h = osdC.height; x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = '74px "VT323"'; x.fillText(tl, 62, 108); x.textAlign = "right"; x.fillText(tr, w - 62, 108); x.textAlign = "left"; x.fillText(bl, 62, h - 62); if (big) { x.font = '150px "VT323"'; x.textAlign = "center"; x.fillText(big, w / 2, h / 2 + 46); } osdT.dispose(); osdT.needsUpdate = true; };
 
   /* ---------- tapes ---------- */
-  const n = projects.length, S = phone ? Math.min(1, 4.05 / n) : 1.32, B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
+  const n = projects.length, S = phone ? Math.min(1, 4.05 / n) : Math.min(1.32, 6.8 / n), B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
   const tapeSide = std("#0b0c10", .5), reel = std("#e9e7df", .5);
   const items = projects.map((p, i) => {
     const art = ART[p.id] || { bg: "#1b2f74", spine: "#1b2f74", spineInk: "#fff", draw(x, w, h, im) { fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(0,0,0,.8)", .5); x.fillStyle = "#fff"; x.font = `800 ${w * .13}px "Hanken Grotesk"`; x.fillText(p.label, w * .08, h * .92); } };
