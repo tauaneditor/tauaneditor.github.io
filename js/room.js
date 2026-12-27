@@ -162,7 +162,7 @@ async function start() {
   let W = 1, H = 1, view = 0; const tan = Math.tan(cam.fov * Math.PI / 360), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   const shot = (cx, cy, w, h, ox = 0, oy = 0) => { const a = W / H, d = Math.max(h / 2 / tan, w / 2 / tan / a), vh = 2 * d * tan; return { x: cx - ox * vh * a, y: cy - oy * vh, d }; };
   const shots = () => { const side = body.userData.side || 0, sh = mix(TV.h, TV.w, side);
-    return phone ? [shot(0, .02, .86, 1.62, 0, -.152), shot(0, DECK.h + sh / 2, .66, sh * 1.9, 0, .2)] : [shot(-.1, .39, 2.42, 1.1, 0, 0), shot(TVX, DECK.h + sh * .53, mix(1.02, .9, side), sh * mix(1.12, 1.24, side), W / H > 1.25 ? .18 : 0, mix(-.03, .045, side))]; };
+    return phone ? [shot(0, .02, .86, 1.62, 0, -.152), shot(0, DECK.h + sh / 2, .66, sh * 1.9, 0, .2)] : [shot(-.1, .39, 2.42, 1.1, 0, 0), shot(TVX, DECK.h + sh * .53, mix(TV.w, TV.h, side) / .55, sh * mix(1.12, 1.24, side), .185, mix(-.03, .045, side))]; };
   const aim = new T.Vector3();
   const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + (phone ? .1 : .16) * (1 - view * .7) - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim); };
   const resize = () => { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H = r.height; renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
