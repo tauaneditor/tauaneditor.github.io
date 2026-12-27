@@ -22,13 +22,6 @@
     bar.classList.toggle("away", y > last && y > 160); bar.classList.toggle("solid", y > 160); last = y;
   }, { passive: true });
 
-  /* opening reel: silent, small file on phones, paused off screen */
-  const reel = $(".hero-reel video");
-  if (!calm && !lean) {
-    reel.src = innerWidth < 760 ? reel.dataset.reelSmall : reel.dataset.reel;
-    new IntersectionObserver(([e]) => (e.isIntersecting ? reel.play().catch(() => {}) : reel.pause())).observe(reel);
-  }
-
   /* silent previews: on hover with a mouse, when centred on touch screens */
   $$(".frame").forEach(frame => {
     const clip = frame.querySelector("video");
@@ -39,6 +32,30 @@
     frame.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); off(); Viewer.open(frame.closest("[data-project]").id, { from: frame }); });
   });
   $$("[data-open]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); Viewer.open(a.dataset.open); }));
+  $$("[data-tape]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); window.Room ? Room.play(a.dataset.tape) : Viewer.open(a.dataset.tape); }));
+
+  /* services: a clip follows the pointer */
+  const peek = $(".peek"), clipV = peek.querySelector("video"), rows = $(".services ul"); let px = 0, py = 0, tx = 0, ty = 0, run = 0;
+  const follow = () => { const dx = tx - px; px += dx * .14; py += (ty - py) * .14; peek.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) rotate(${Math.max(-9, Math.min(9, dx * .06))}deg)`; run = peek.classList.contains("on") ? requestAnimationFrame(follow) : 0; };
+  if (hover && !calm && !lean) {
+    $$("[data-clip]").forEach(a => a.addEventListener("pointerenter", () => { if (!clipV.src.endsWith(a.dataset.clip)) clipV.src = a.dataset.clip; clipV.play().catch(() => {}); peek.classList.toggle("tall", a.dataset.clip.includes("talking-head")); if (!peek.classList.contains("on")) { px = tx || innerWidth * .84; py = ty || innerHeight / 2; } peek.classList.add("on"); if (!run) follow(); }));
+    rows.addEventListener("pointermove", e => { tx = innerWidth * .84 + (e.clientX / innerWidth - .5) * innerWidth * .05; ty = e.clientY; }); rows.addEventListener("pointerleave", () => { peek.classList.remove("on"); clipV.pause(); });
+  }
+
+  /* how it works: scrolling winds the cassette from one reel to the other */
+  const pin = $(".process"), steps = $$(".process li"), label = $("#tape-label"), A = $("#reel-a"), B = $("#reel-b"), runLine = $("#tape-run"); let step = -1;
+  const wind = () => {
+    const r = pin.getBoundingClientRect(), t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    A.querySelector(".wound").setAttribute("r", 112 - 60 * t); B.querySelector(".wound").setAttribute("r", 52 + 60 * t);
+    for (const g of [A, B]) g.querySelector(".spin").setAttribute("transform", `rotate(${-t * 1080})`);
+    runLine.setAttribute("stroke-dashoffset", 1 - t);
+    const n = Math.min(3, Math.floor(t * 4)); if (n !== step) { step = n; steps.forEach((li, i) => { li.classList.toggle("on", i === n); li.classList.toggle("done", i < n); }); label.textContent = steps[n].querySelector("h3").textContent; }
+  };
+  addEventListener("scroll", wind, { passive: true }); addEventListener("resize", wind); wind();
+
+  /* the tape counter on the last screen */
+  const counter = $("[data-clock]"), born = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - born) / 1000); counter.textContent = [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":"); }, 1000);
 
   /* the real cut list of the VANTÉ commercial, in seconds */
   const cuts = [0, 2, 3, 4, 5, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 23, 30], time = $("#shot-time"), row = $("#shots");
@@ -61,7 +78,7 @@
   const wire = { email: [mail, email], instagram: [insta, "@" + instagram.replace(/^@/, "")], whatsapp: [whatsapp && "https://wa.me/" + whatsapp.replace(/\D/g, ""), whatsapp], start: [mail || insta] };
   $$("[data-contact]").forEach(a => {
     const [href, label] = wire[a.dataset.contact];
-    if (href) { a.href = href; if (label) a.textContent = label; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } }
+    if (href) { a.href = href; if (label) (a.querySelector("[data-value]") || a).textContent = label; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } }
     else a.addEventListener("click", e => { e.preventDefault(); status.textContent = "Contact details are coming soon."; });
   });
 

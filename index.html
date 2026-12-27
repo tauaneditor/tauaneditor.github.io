@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TAUAN | Independent Video Editor</title>
-<meta name="description" content="Independent Video Editor crafting engaging visual experiences for brands, businesses and creators. Short-form, talking-head, commercial and storytelling edits.">
+<title>TAUAN | Video editing for brands and creators</title>
+<meta name="description" content="Video editing for brands, businesses and creators: commercials, real estate films, short-form, talking-head and storytelling edits by TAUAN, independent video editor.">
 <meta name="author" content="TAUAN">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#060a18">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TAUAN | Independent Video Editor">
-<meta property="og:description" content="Editing with purpose. Stories that stay.">
+<meta property="og:title" content="TAUAN | Video editing for brands and creators">
+<meta property="og:description" content="Video editing that keeps people watching.">
 <meta property="og:image" content="https://tauaneditor.github.io/images/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,98 +20,159 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/SixCaps.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Hanken.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"TAUAN","jobTitle":"Independent Video Editor","knowsAbout":["Short-form video editing","Talking-head editing","Brand and commercial videos","Storytelling and visual content"]}
+{"@context":"https://schema.org","@type":"Person","name":"TAUAN","jobTitle":"Independent Video Editor","knowsAbout":["Short-form video editing","Talking-head editing","Real estate videos","Brand and commercial videos","Storytelling and visual content"]}
 </script>
 </head>
 <body>
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#tapes">Skip to the tapes</a>
 
 <header class="nav">
   <a class="nav-name" href="#top" aria-label="TAUAN, back to top">TAUAN</a>
   <nav aria-label="Main">
-    <a href="#work">Work</a>
-    <a href="#about">About</a>
+    <a href="#top">Tapes</a>
     <a href="#services">Services</a>
-    <a href="#contact">Contact</a>
+    <a href="#process">Process</a>
+    <a href="#about">About</a>
   </nav>
+  <a class="button button--small" href="#contact">Start a project</a>
 </header>
 
 <main>
-  <section class="hero" id="top" aria-label="Introduction">
-    <div class="hero-reel" aria-hidden="true">
-      <video muted loop playsinline preload="none" poster="images/reel.webp" data-reel="videos/preview/reel.mp4" data-reel-small="videos/preview/reel-small.mp4"></video>
+  <section class="room" id="top" aria-label="Pick a tape" data-reel="videos/preview/reel.mp4" data-reel-small="videos/preview/reel-small.mp4">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <p class="loading" aria-hidden="true">Rewinding</p>
+    <div class="room-text">
+      <h1><span>Video editing</span> <span>that keeps</span> <span>people watching.</span></h1>
+      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape.</b><span>Four concept projects, played on the TV.</span></p>
     </div>
-    <h1 class="hero-title display">
-      <span class="line"><span>Editing <br class="only-small">with purpose.</span></span>
-      <span class="line"><span>Stories <br class="only-small">that stay.</span></span>
-    </h1>
-    <div class="hero-foot">
-      <p>Independent Video Editor crafting engaging visual experiences for brands, businesses and creators.</p>
-      <a class="button" href="#work">Work</a>
-      <a class="scroll-cue" href="#work" aria-label="Scroll to selected work"><i></i></a>
+    <div class="tapes" id="tapes" role="group" aria-label="Tapes"></div>
+    <aside class="case" id="case" aria-label="About this video">
+      <p class="category" data-case="category"></p>
+      <h2 data-case="title"></h2>
+      <p data-case="description"></p>
+      <p class="note" data-case="note"></p>
+      <a class="button" href="#contact" data-case="order">I want one like this</a>
+    </aside>
+    <div class="deck" role="group" aria-label="Tape deck">
+      <button type="button" data-deck="eject"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7 8H3zM3 14h14v3H3z"/></svg>Eject</button>
+      <button type="button" class="icon" data-deck="play" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M5 3l12 7-12 7z"/><path class="i-pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+      <input id="deck-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <button type="button" class="icon" data-deck="mute" aria-label="Mute"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z"/><path class="i-wave" d="M13.5 6.5a5 5 0 010 7M15.5 4a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="i-cross" d="M13.5 7.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button type="button" class="icon" data-deck="full" aria-label="Full screen, full quality"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button type="button" data-deck="next">Next tape</button>
     </div>
   </section>
 
-  <section class="work" id="work" aria-labelledby="work-title">
-    <div class="work-head">
-      <h2 class="display" id="work-title" data-reveal="lines"><span class="line"><span>Selected work</span></span></h2>
-      <p data-reveal>Three self-initiated concept projects. None of them was commissioned by a client.</p>
-    </div>
-
+  <!-- The tapes come from this list. It is only shown when the browser cannot draw the 3D room. -->
+  <section class="work" id="work" aria-label="All videos">
+    <p class="work-note">Four self-initiated concept projects. None of them was commissioned by a client.</p>
     <!-- A project = one <article>. The viewer reads everything it shows from here. -->
-    <article class="project project--portrait" id="talking-head" data-project data-ratio="portrait">
-      <a class="frame" href="videos/talking-head.mp4" data-small="videos/talking-head-small.mp4" data-reveal="frame" aria-label="Play Talking Head Edit, 40 seconds">
-        <img src="images/talking-head.webp" srcset="images/talking-head-small.webp 540w, images/talking-head.webp 1080w" sizes="(max-width: 760px) 100vw, 42vw" width="1080" height="1920" alt="A woman speaking into a microphone, the word CAMERA set in tall letters behind her head." loading="lazy" decoding="async">
-        <video muted loop playsinline preload="none" data-preview="videos/preview/talking-head.mp4" aria-hidden="true" tabindex="-1"></video>
-        <span class="play" aria-hidden="true"><b></b>Play <time>0:40</time></span>
-      </a>
-      <div class="info">
-        <p class="category" data-reveal>Social media / Content</p>
-        <h3 class="display" data-title="Talking Head Edit" data-reveal="lines"><span class="line"><span>Talking</span></span> <span class="line"><span>head edit</span></span></h3>
-        <p class="description" data-reveal>Dynamic talking-head editing focused on pacing, subtitles, visual engagement and storytelling.</p>
-        <p class="note" data-reveal>Concept edit, vertical 9:16</p>
-      </div>
-    </article>
-
-    <article class="project project--wide" id="storytelling" data-project data-ratio="landscape">
-      <a class="frame" href="videos/storytelling-edison.mp4" data-small="videos/storytelling-edison-small.mp4" data-reveal="frame" aria-label="Play The Man Who Never Gave Up, 56 seconds">
-        <img src="images/storytelling-edison.webp" srcset="images/storytelling-edison-small.webp 960w, images/storytelling-edison.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Archival portrait of Thomas Edison in front of an orange disc." loading="lazy" decoding="async">
-        <video muted loop playsinline preload="none" data-preview="videos/preview/storytelling-edison.mp4" aria-hidden="true" tabindex="-1"></video>
-        <span class="play" aria-hidden="true"><b></b>Play <time>0:56</time></span>
-      </a>
-      <div class="info">
-        <h3 class="display" data-title="The Man Who Never Gave Up" data-reveal="lines"><span class="line"><span>The man who</span></span> <span class="line"><span>never gave up</span></span></h3>
-        <div class="info-text">
-          <p class="category" data-reveal>Storytelling / Documentary</p>
-          <p class="description" data-reveal>A cinematic storytelling concept exploring the story of Thomas Edison through narration, archival imagery and sound design.</p>
-          <p class="note" data-reveal>Concept film, 16:9</p>
+    <div class="projects">
+      <article class="project project--lead" id="real-estate" data-project data-ratio="landscape">
+        <a class="frame" href="videos/real-estate.mp4" data-small="videos/real-estate-small.mp4" data-reveal="frame" aria-label="Play More Than Walls, 36 seconds">
+          <img src="images/real-estate.webp" srcset="images/real-estate-small.webp 960w, images/real-estate.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Aerial view of a house in a tropical forest, the words more than walls rising from behind the trees." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/real-estate.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:36</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="More Than Walls">More Than Walls</h3><p class="category">Real estate / Property film</p></div>
+          <div><p class="description">A luxury property film built on rhythm: speed ramps, titles set inside the scene and sound design that follows the narration.</p><p class="note">Concept edit, 16:9. Footage by Alef Morais, via Pexels.</p></div>
         </div>
-      </div>
-    </article>
-
-    <article class="project project--offset" id="vante" data-project data-ratio="landscape">
-      <a class="frame" href="videos/vante-commercial.mp4" data-small="videos/vante-commercial-small.mp4" data-reveal="frame" aria-label="Play VANTÉ, 30 seconds">
-        <img src="images/vante-commercial.webp" srcset="images/vante-commercial-small.webp 960w, images/vante-commercial.webp 1920w" sizes="(max-width: 760px) 100vw, 80vw" width="1920" height="1080" alt="A steel wristwatch with a midnight blue dial and the fictional brand name VANTÉ." loading="lazy" decoding="async">
-        <video muted loop playsinline preload="none" data-preview="videos/preview/vante-commercial.mp4" aria-hidden="true" tabindex="-1"></video>
-        <span class="play" aria-hidden="true"><b></b>Play <time>0:30</time></span>
-      </a>
-      <div class="info">
-        <h3 class="display" data-title="VANTÉ" data-reveal="lines"><span class="line"><span>Vanté</span></span></h3>
-        <div class="info-text">
-          <p class="category" data-reveal>Commercial / Product advertising</p>
-          <p class="description" data-reveal>A conceptual luxury watch advertisement focused on visual identity, product presentation and cinematic editing.</p>
-          <p class="note" data-reveal>Concept commercial for a fictional brand, 16:9</p>
+      </article>
+      <article class="project project--tall" id="talking-head" data-project data-ratio="portrait">
+        <a class="frame" href="videos/talking-head.mp4" data-small="videos/talking-head-small.mp4" data-reveal="frame" aria-label="Play Talking Head Edit, 40 seconds">
+          <img src="images/talking-head.webp" srcset="images/talking-head-small.webp 540w, images/talking-head.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A woman speaking into a microphone, the word CAMERA set in tall letters behind her head." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/talking-head.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:40</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="Talking Head Edit" data-short="Talking Head">Talking Head Edit</h3><p class="category">Social media / Content</p></div>
+          <div><p class="description">Dynamic talking-head editing focused on pacing, subtitles, visual engagement and storytelling.</p><p class="note">Concept edit, vertical 9:16</p></div>
         </div>
-      </div>
-    </article>
+      </article>
+      <article class="project " id="vante" data-project data-ratio="landscape">
+        <a class="frame" href="videos/vante-commercial.mp4" data-small="videos/vante-commercial-small.mp4" data-reveal="frame" aria-label="Play VANTÉ, 30 seconds">
+          <img src="images/vante-commercial.webp" srcset="images/vante-commercial-small.webp 960w, images/vante-commercial.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" width="1920" height="1080" alt="A steel wristwatch with a midnight blue dial and the fictional brand name VANTÉ." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/vante-commercial.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:30</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="VANTÉ">VANTÉ</h3><p class="category">Commercial / Product advertising</p></div>
+          <div><p class="description">A conceptual luxury watch advertisement focused on visual identity, product presentation and cinematic editing.</p><p class="note">Concept commercial for a fictional brand, 16:9</p></div>
+        </div>
+      </article>
+      <article class="project " id="storytelling" data-project data-ratio="landscape">
+        <a class="frame" href="videos/storytelling-edison.mp4" data-small="videos/storytelling-edison-small.mp4" data-reveal="frame" aria-label="Play The Man Who Never Gave Up, 56 seconds">
+          <img src="images/storytelling-edison.webp" srcset="images/storytelling-edison-small.webp 960w, images/storytelling-edison.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" width="1920" height="1080" alt="Archival portrait of Thomas Edison in front of an orange disc." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/storytelling-edison.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:56</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="The Man Who Never Gave Up" data-short="Edison">The Man Who Never Gave Up</h3><p class="category">Storytelling / Documentary</p></div>
+          <div><p class="description">A cinematic storytelling concept exploring the story of Thomas Edison through narration, archival imagery and sound design.</p><p class="note">Concept film, 16:9</p></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true"><div><span>Commercials</span><i></i><span>Real estate</span><i></i><span>Short-form</span><i></i><span>Talking head</span><i></i><span>Storytelling</span><i></i><span>Commercials</span><i></i><span>Real estate</span><i></i><span>Short-form</span><i></i><span>Talking head</span><i></i><span>Storytelling</span><i></i><span>Commercials</span><i></i><span>Real estate</span><i></i><span>Short-form</span><i></i><span>Talking head</span><i></i><span>Storytelling</span><i></i><span>Commercials</span><i></i><span>Real estate</span><i></i><span>Short-form</span><i></i><span>Talking head</span><i></i><span>Storytelling</span><i></i></div></div>
+
+  <section class="compare" aria-labelledby="compare-title">
+    <div class="compare-text">
+      <h2 id="compare-title" data-reveal>Same footage. <br>Very different video.</h2>
+      <p data-reveal>Drag across the video. One side is the clip as it was filmed, the other is the finished edit, playing the same second.</p>
+      <a class="link" href="#talking-head" data-open="talking-head" data-reveal>Watch the full edit</a>
+    </div>
+    <div class="slider" id="slider" data-src="videos/preview/compare.mp4" data-poster="images/compare.webp">
+      <canvas width="540" height="960" aria-hidden="true"></canvas>
+      <span class="tag tag--raw" aria-hidden="true">As filmed</span><span class="tag tag--cut" aria-hidden="true">Edited</span>
+      <i class="handle" aria-hidden="true"><svg viewBox="0 0 40 20"><path d="M12 4l-6 6 6 6M28 4l6 6-6 6"/></svg></i>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare the filmed clip with the finished edit">
+    </div>
+  </section>
+
+  <section class="services" id="services" aria-labelledby="services-title">
+    <h2 id="services-title" data-reveal>What I can edit for you</h2>
+    <ul>
+      <li data-reveal><a href="#top" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercials</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#top" data-tape="real-estate" data-clip="videos/preview/real-estate.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#top" data-tape="talking-head" data-clip="videos/preview/talking-head.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#top" data-tape="talking-head" data-clip="videos/preview/compare.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#top" data-tape="storytelling" data-clip="videos/preview/storytelling-edison.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Play the tape</em></a></li>
+    </ul>
+    <div class="peek" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
+  </section>
+
+  <section class="process" id="process" aria-labelledby="process-title">
+    <div class="process-pin">
+      <h2 id="process-title">How it works</h2>
+      <svg class="cassette" viewBox="0 0 900 480" aria-hidden="true">
+        <rect x="4" y="4" width="892" height="472" rx="22" fill="#10131d" stroke="#2c3350" stroke-width="3"/>
+        <rect x="24" y="24" width="852" height="432" rx="12" fill="none" stroke="#1d2338" stroke-width="3"/>
+        <rect x="250" y="52" width="400" height="150" rx="6" fill="#f4f1e8"/><rect x="250" y="52" width="400" height="26" rx="6" fill="#2440ff"/><path d="M274 150h352M274 182h352" stroke="#b9b4a4" stroke-width="2"/>
+        <text id="tape-label" x="276" y="138" fill="#16245c">Tell me the goal</text>
+        <g id="reel-a" transform="translate(210 312)"><circle r="118" fill="#05070d"/><circle class="wound" r="112" fill="#2a1a14"/><g class="spin"><circle r="42" fill="#e9e7df"/><path d="M0-42V-24M36-21L21-12M36 21L21 12M0 42V24M-36 21L-21 12M-36-21L-21-12" stroke="#10131d" stroke-width="9"/><circle r="17" fill="#10131d"/></g></g>
+        <g id="reel-b" transform="translate(690 312)"><circle r="118" fill="#05070d"/><circle class="wound" r="52" fill="#2a1a14"/><g class="spin"><circle r="42" fill="#e9e7df"/><path d="M0-42V-24M36-21L21-12M36 21L21 12M0 42V24M-36 21L-21 12M-36-21L-21-12" stroke="#10131d" stroke-width="9"/><circle r="17" fill="#10131d"/></g></g>
+        <path d="M60 438H840" stroke="#3b241b" stroke-width="7"/><path id="tape-run" d="M60 438H840" stroke="#5c78ff" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <ol>
+        <li><h3>Tell me the goal</h3><p>What the video is for, who should watch it and where it will be posted.</p></li>
+        <li><h3>Send the footage</h3><p>Raw clips, voice-over, logo and any reference you like.</p></li>
+        <li><h3>I edit</h3><p>Cuts, pacing, titles, motion, colour and sound, built around your message.</p></li>
+        <li><h3>You review</h3><p>You watch it, send your notes and receive the final file ready to post.</p></li>
+      </ol>
+    </div>
   </section>
 
   <section class="about" id="about" aria-labelledby="about-title">
     <div class="about-text">
-      <h2 class="display" id="about-title" data-reveal="lines"><span class="line"><span>Behind</span></span> <span class="line"><span>the edit.</span></span></h2>
+      <h2 id="about-title" data-reveal>Editing with purpose. Stories that stay.</h2>
       <p data-reveal>I'm an independent video editor passionate about visual storytelling, rhythm and creative communication. My focus is turning raw footage into engaging visual experiences.</p>
     </div>
     <figure class="strip" data-reveal>
@@ -120,34 +181,20 @@
     </figure>
   </section>
 
-  <section class="services" id="services" aria-labelledby="services-title">
-    <h2 id="services-title" data-reveal>Services</h2>
-    <ul>
-      <li data-reveal><a href="#talking-head" data-open="talking-head"><span class="display">Short-form video editing</span><img src="images/cuts/service-short.webp" alt="" width="640" height="360" loading="lazy"><small>Watch an example</small></a></li>
-      <li data-reveal><a href="#talking-head" data-open="talking-head"><span class="display">Talking-head editing</span><img src="images/cuts/service-talking.webp" alt="" width="640" height="360" loading="lazy"><small>Watch an example</small></a></li>
-      <li data-reveal><a href="#vante" data-open="vante"><span class="display">Brand and commercial videos</span><img src="images/cuts/08.webp" alt="" width="640" height="360" loading="lazy"><small>Watch an example</small></a></li>
-      <li data-reveal><a href="#storytelling" data-open="storytelling"><span class="display">Storytelling and visual content</span><img src="images/cuts/service-story.webp" alt="" width="640" height="360" loading="lazy"><small>Watch an example</small></a></li>
-    </ul>
-  </section>
-
   <section class="contact" id="contact" aria-labelledby="contact-title">
-    <h2 class="display" id="contact-title" data-reveal="lines"><span class="line"><span>Have a project</span></span> <span class="line"><span>in mind?</span></span></h2>
-    <div class="contact-foot">
-      <div data-reveal>
-        <p>Let's create something worth watching.</p>
-        <a class="button" href="#contact" data-contact="start">Start a project</a>
-      </div>
-      <dl data-reveal>
-        <div><dt>Instagram</dt><dd><a href="#contact" data-contact="instagram">Instagram</a></dd></div>
-        <div><dt>Email</dt><dd><a href="#contact" data-contact="email">Email</a></dd></div>
-        <div><dt>WhatsApp</dt><dd><a href="#contact" data-contact="whatsapp">WhatsApp</a></dd></div>
-      </dl>
-      <p class="contact-status" role="status"></p>
-    </div>
+    <p class="osd" aria-hidden="true"><span>STOP ■</span><span data-clock>00:00:00</span></p>
+    <h2 id="contact-title" data-reveal>Your video <br>goes here.</h2>
+    <p class="contact-lead" data-reveal>Have a project in mind? Let's create something worth watching.</p>
+    <ul class="menu" data-reveal>
+      <li><a href="#contact" data-contact="whatsapp"><span>WhatsApp</span><b data-value>WhatsApp</b></a></li>
+      <li><a href="#contact" data-contact="email"><span>Email</span><b data-value>Email</b></a></li>
+      <li><a href="#contact" data-contact="instagram"><span>Instagram</span><b data-value>Instagram</b></a></li>
+    </ul>
+    <p class="contact-status" role="status"></p>
   </section>
 </main>
 
-<footer class="footer"><p>TAUAN © 2026</p><p>INDEPENDENT VIDEO EDITOR</p></footer>
+<footer class="footer"><p>TAUAN © 2026</p><p>Independent video editor</p></footer>
 
 <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
   <button class="viewer-close" type="button" data-act="close">Close</button>
@@ -163,15 +210,16 @@
     </div>
   </div>
   <div class="viewer-info">
-    <h2 class="display" id="viewer-title"></h2>
+    <h2 id="viewer-title"></h2>
     <div><p class="category" id="viewer-category"></p><p id="viewer-description"></p><p class="note" id="viewer-note"></p></div>
     <div class="viewer-nav"><button type="button" data-act="prev">Previous</button><button type="button" data-act="next">Next project</button></div>
   </div>
 </dialog>
 
-<div class="grain" aria-hidden="true"></div>
 <script src="js/config.js" defer></script>
 <script src="js/viewer.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/compare.js" defer></script>
+<script type="module" src="js/room.js"></script>
 </body>
 </html>
