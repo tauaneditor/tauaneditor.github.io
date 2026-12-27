@@ -5,7 +5,7 @@
    whatsapp:   with country code, written the way it should be read
 ---------------------------------------------------------------- */
 window.SITE = {
-  email: "ohomenquequizvencer@gmail.com",
+  email: "tauanozorio22@gmail.com",
   instagram: "editor.tauan",
   whatsapp: "+55 81 98880-5812",
 };
