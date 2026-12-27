@@ -38,7 +38,7 @@
   const peek = $(".peek"), clipV = peek.querySelector("video"), rows = $(".services ul"); let px = 0, py = 0, tx = 0, ty = 0, run = 0;
   const follow = () => { const dx = tx - px; px += dx * .14; py += (ty - py) * .14; peek.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) rotate(${Math.max(-9, Math.min(9, dx * .06))}deg)`; run = peek.classList.contains("on") ? requestAnimationFrame(follow) : 0; };
   if (hover && !calm && !lean) {
-    $$("[data-clip]").forEach(a => a.addEventListener("pointerenter", () => { if (!clipV.src.endsWith(a.dataset.clip)) clipV.src = a.dataset.clip; clipV.play().catch(() => {}); peek.classList.toggle("tall", a.dataset.clip.includes("talking-head")); if (!peek.classList.contains("on")) { px = tx || innerWidth * .84; py = ty || innerHeight / 2; } peek.classList.add("on"); if (!run) follow(); }));
+    $$("[data-clip]").forEach(a => a.addEventListener("pointerenter", () => { if (!clipV.src.endsWith(a.dataset.clip)) clipV.src = a.dataset.clip; clipV.play().catch(() => {}); peek.classList.toggle("tall", /talking-head|millionaire/.test(a.dataset.clip)); if (!peek.classList.contains("on")) { px = tx || innerWidth * .84; py = ty || innerHeight / 2; } peek.classList.add("on"); if (!run) follow(); }));
     rows.addEventListener("pointermove", e => { tx = innerWidth * .84 + (e.clientX / innerWidth - .5) * innerWidth * .05; ty = e.clientY; }); rows.addEventListener("pointerleave", () => { peek.classList.remove("on"); clipV.pause(); });
   }
 

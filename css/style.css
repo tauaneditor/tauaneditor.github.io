@@ -4,6 +4,7 @@
 @font-face{font-family:"Hanken Grotesk";src:url(../fonts/Hanken.ttf);font-weight:100 900;font-display:swap}
 @font-face{font-family:"VT323";src:url(../fonts/VT323.ttf);font-display:swap}
 @font-face{font-family:"Caveat";src:url(../fonts/Caveat.ttf);font-weight:400 700;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/Playfair.woff2);font-weight:400 900;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url(../fonts/InstrumentSerif.ttf);font-display:swap}
 
 :root{
@@ -14,7 +15,7 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--black);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--blue) var(--black)}
+html{overflow-x:clip;background:var(--black);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--blue) var(--black)}
 body{color:var(--white);font:400 1.0625rem/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.locked{overflow:hidden}
 img,video,canvas,svg{display:block;max-width:100%}
@@ -252,7 +253,8 @@ p{text-wrap:pretty}
   .pick{right:0;flex-direction:column;align-items:center;gap:.1rem}
   .case{left:var(--edge);right:var(--edge);top:auto;bottom:5.4rem;width:auto;padding:1.1rem 1.25rem 1.25rem;transform:translate(0,130%) rotate(5deg)}
   [data-state=play] .case{transform:rotate(-.8deg)}
-  .case h2{font-size:min(3.75rem,7svh);margin:.15rem 0 .4rem}.case .note{margin:.3rem 0 .8rem}
+  .case [data-case=description]{display:none}
+  .case h2{font-size:min(3.25rem,6.4svh);margin:.15rem 0 .4rem}.case .note{margin:.3rem 0 .8rem}
 }
 @media (max-width:760px){
   .nav{grid-template-columns:1fr auto;padding-block:.55rem}

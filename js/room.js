@@ -17,6 +17,9 @@ const ART = {
     ["more", "than", "walls"].forEach((s, i) => x.fillText(s, w * .08, h * .69 + i * w * .215)); } },
   "talking-head": { bg: "#1a1713", spine: "#b9f000", spineInk: "#10140a", draw(x, w, h, im) {
     fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(10,10,6,.9)", .55); x.textAlign = "center"; x.fillStyle = "#c4ff00"; x.font = `${w * .5}px "Six Caps"`; x.fillText("TALKING", w / 2, h * .76); x.fillStyle = "#fff"; x.fillText("HEAD", w / 2, h * .965 - w * .02); } },
+  millionaire: { bg: "#0b0703", spine: "#c9962f", spineInk: "#1a1004", draw(x, w, h, im) {
+    x.fillStyle = "#080502"; x.fillRect(0, 0, w, h); const H = w * im.height / im.width; x.drawImage(im, 0, 0, w, H); const g = x.createLinearGradient(0, h * .6, 0, h * .735); g.addColorStop(0, "rgba(8,5,2,0)"); g.addColorStop(1, "#080502"); x.fillStyle = g; x.fillRect(0, h * .6, w, h * .4);
+    const k = x.createLinearGradient(0, h * .66, 0, h * .95); k.addColorStop(0, "#ffe9ae"); k.addColorStop(.5, "#d9a441"); k.addColorStop(1, "#f6d98c"); x.fillStyle = k; x.textAlign = "center"; x.font = `600 ${w * .155}px "Playfair Display"`; x.fillText("Millionaire", w / 2, h * .84); x.font = `500 ${w * .115}px "Playfair Display"`; x.fillText("fast track", w / 2, h * .925); } },
   vante: { bg: "#0a1022", spine: "#0f1d46", spineInk: "#e9d9b0", draw(x, w, h, im) {
     x.fillStyle = "#070b16"; x.fillRect(0, 0, w, h); const s = w * 1.42; x.drawImage(im, w * .5 - s * .46, h * .3 - s * .44, s, s);
     const g = x.createLinearGradient(0, h * .5, 0, h * .75); g.addColorStop(0, "rgba(7,11,22,0)"); g.addColorStop(1, "#070b16"); x.fillStyle = g; x.fillRect(0, h * .5, w, h * .5);
@@ -42,7 +45,7 @@ async function start() {
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .16;
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const [gltf, ...arts] = await Promise.all([new GLTFLoader().loadAsync("models/tv/tv.gltf"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
-    ...['100px "Six Caps"', '100px "Instrument Serif"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
+    ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });
   const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
@@ -119,7 +122,7 @@ async function start() {
   let osdKey = ""; const setOsd = (tl = "", tr = "", big = "", bl = "", tall = false) => { const k = [tl, tr, big, bl, tall].join("|"); if (k === osdKey) return; osdKey = k; const x = osdC.getContext("2d"); osdC.width = tall ? 776 : 1024; osdC.height = tall ? 1024 : 776; const w = osdC.width, h = osdC.height; x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = '74px "VT323"'; x.fillText(tl, 62, 108); x.textAlign = "right"; x.fillText(tr, w - 62, 108); x.textAlign = "left"; x.fillText(bl, 62, h - 62); if (big) { x.font = '150px "VT323"'; x.textAlign = "center"; x.fillText(big, w / 2, h / 2 + 46); } osdT.dispose(); osdT.needsUpdate = true; };
 
   /* ---------- tapes ---------- */
-  const S = phone ? 1 : 1.32, B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
+  const n = projects.length, S = phone ? Math.min(1, 4.05 / n) : 1.32, B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
   const tapeSide = std("#0b0c10", .5), reel = std("#e9e7df", .5);
   const items = projects.map((p, i) => {
     const art = ART[p.id] || { bg: "#1b2f74", spine: "#1b2f74", spineInk: "#fff", draw(x, w, h, im) { fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(0,0,0,.8)", .5); x.fillStyle = "#fff"; x.font = `800 ${w * .13}px "Hanken Grotesk"`; x.fillText(p.label, w * .08, h * .92); } };
@@ -135,7 +138,7 @@ async function start() {
     scene.add(tape); tape.visible = false; scene.add(g); g.scale.setScalar(S);
     return { p, i, g, sleeve, tape, wheels, hover: 0, want: 0, x: 0, lift: 0 };
   });
-  const spots = () => items.map((it, i) => (phone ? { x: (i - (items.length - 1) / 2) * .197, y: -.3295, z: .46, r: .12 } : { x: -1.06 + i * .283, y: 0, z: .17 + (i % 2) * .03, r: .24 }));
+  const spots = () => items.map((it, i) => (phone ? { x: (i - (items.length - 1) / 2) * .197 * Math.min(1, 4 / n), y: -.3295, z: .46, r: .12 } : { x: -1.09 + i * Math.min(.283, .99 / (n - 1)), y: 0, z: .17 + (i % 2) * .03, r: .24 }));
   spots().forEach((s, i) => { items[i].home = s; });
   // spare tapes beside the TV
   if (!phone) for (let i = 0; i < 4; i++) { const o = box(C.h, C.d, C.w, std(["#14161d", "#1b1d25", "#12141a", "#191b23"][i], .5), 1.13 + (i % 2) * .012, C.d * (i + .5), .05); o.rotation.y = [-.12, .06, -.03, .18][i]; const l = new T.Mesh(new T.PlaneGeometry(C.h * .8, C.d * .62), std(["#f0ede2", "#dfe5f5", "#f0ede2", "#f3e3c9"][i], .9)); l.position.z = C.w / 2 + .0006; o.add(l); }
