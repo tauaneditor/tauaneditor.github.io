@@ -12,6 +12,9 @@ const ease = { out: t => 1 - Math.pow(1 - t, 4), in: t => t * t * t, io: t => (t
 
 /* ---------- cover art, drawn on canvas ---------- */
 const ART = {
+  door: { bg: "#120d0a", spine: "#1257f5", spineInk: "#fff", draw(x, w, h, im) {
+    fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(8,5,3,.92)", .42); x.textAlign = "left"; const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#ffb01f"); g.addColorStop(1, "#ff4a10");
+    x.font = `800 ${w * .262}px "Hanken Grotesk"`; x.fillStyle = g; x.fillText("behind", w * .06, h * .76); x.fillStyle = "#fff"; x.font = `800 ${w * .195}px "Hanken Grotesk"`; x.fillText("this door", w * .065, h * .885); } },
   horizon: { bg: "#174a3e", spine: "#174a3e", spineInk: "#f2c766", draw(x, w, h, im) {
     x.fillStyle = "#174a3e"; x.fillRect(0, 0, w, h); const s = w * 1.3 / im.width; x.drawImage(im, 0, 0, im.width, 560, -w * .125, 0, im.width * s, 560 * s);
     const g = x.createLinearGradient(0, h * .36, 0, h * .5); g.addColorStop(0, "rgba(23,74,62,0)"); g.addColorStop(1, "#174a3e"); x.fillStyle = g; x.fillRect(0, h * .36, w, h * .64);

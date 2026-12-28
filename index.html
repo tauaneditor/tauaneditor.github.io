@@ -49,7 +49,7 @@
     <p class="loading" aria-hidden="true">Rewinding</p>
     <div class="room-text">
       <h1><span>Video editing</span> <span>that keeps</span> <span>people watching.</span></h1>
-      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape.</b><span>Six concept projects, played on the TV.</span></p>
+      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape.</b><span>Seven concept projects, played on the TV.</span></p>
     </div>
     <div class="tapes" id="tapes" role="group" aria-label="Tapes"></div>
     <aside class="case" id="case" aria-label="About this video">
@@ -71,9 +71,20 @@
 
   <!-- The tapes come from this list. It is only shown when the browser cannot draw the 3D room. -->
   <section class="work" id="work" aria-label="All videos">
-    <p class="work-note">Six self-initiated concept projects. None of them was commissioned by a client.</p>
+    <p class="work-note">Seven self-initiated concept projects. None of them was commissioned by a client.</p>
     <!-- A project = one <article>. The viewer reads everything it shows from here. -->
     <div class="projects">
+      <article class="project project--tall" id="door" data-project data-ratio="portrait">
+        <a class="frame" href="videos/door.mp4" data-small="videos/door-small.mp4" data-reveal="frame" aria-label="Play Behind This Door, 21 seconds">
+          <img src="images/door.webp" srcset="images/door-small.webp 540w, images/door.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A stone house at dusk with the word house in tall orange letters, the facade showing through them." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/door.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:21</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="Behind This Door" data-short="The Door">Behind This Door</h3><p class="category">Real estate / Vertical ad</p></div>
+          <div><p class="description">Thirteen shots in twenty-one seconds. Giant captions that follow people through the scene, whip transitions and a camera that never stops.</p><p class="note">Concept edit, vertical 9:16. Stock footage via Pexels.</p></div>
+        </div>
+      </article>
       <article class="project project--lead" id="horizon" data-project data-ratio="landscape">
         <a class="frame" href="videos/horizon.mp4" data-small="videos/horizon-small.mp4" data-reveal="frame" aria-label="Play Horizon Estates, 37 seconds">
           <img src="images/horizon.webp" srcset="images/horizon-small.webp 960w, images/horizon.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A paper house with a green door standing on the pages of an open pop-up book, a yellow paper sun behind it." loading="lazy" decoding="async">
@@ -242,6 +253,6 @@
 <script src="js/viewer.js" defer></script>
 <script src="js/main.js?v=3" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=4"></script>
+<script type="module" src="js/room.js?v=5"></script>
 </body>
 </html>
