@@ -49,11 +49,18 @@ const wear = (x, w, h, n = 26) => { x.save(); for (let i = 0; i < n; i++) { x.st
 
 const projects = $$("[data-project]").map(el => { const f = $(".frame", el); return { id: el.id, el, title: $("[data-title]", el).dataset.title, label: $("[data-title]", el).dataset.short || $("[data-title]", el).dataset.title, cat: $(".category", el).textContent, desc: $(".description", el).textContent, note: $(".note", el).textContent, time: $("time", el).textContent, full: f.getAttribute("href"), small: f.dataset.small, peek: $("video", f).dataset.preview, tall: el.dataset.ratio === "portrait" }; });
 
+/* ---------- colours of the room, one set per data-theme on <html> ---------- */
+const LOOK = {
+  blue: { night: "#060a18", wall: "#22347c", trim: "#2a3f92", wood: ["#5b321b", "28,10,2", "190,110,60"], inner: "#432410", front: "#31190b", floor: "#0a1026", cool: "#9db0ff", glow: "#5a78ff", aura: ["150,165,255", "90,115,255", "60,80,255"], sign: "#8ea4ff", tube: "#fff0dc", cut: "#ff4b3a", screen: [.045, .12, .86] },
+  black: { lamp: "#ffd2b0", light: 1.34, fill: 1.2, night: "#0a0606", wall: "#840a11", trim: "#980e16", wood: ["#261d1e", "0,0,0", "120,96,92"], inner: "#211a1b", front: "#171112", floor: "#0a0606", cool: "#ffd9d2", glow: "#ff5a4a", aura: ["255,170,150", "255,80,60", "255,40,30"], sign: "#ff9d8a", tube: "#fff6ea", cut: "#0b0708", screen: [.72, .02, .035] },
+  white: { night: "#e9e2da", wall: "#cfc8c0", trim: "#ddd7cf", wood: ["#7c0d12", "40,0,2", "220,70,60"], inner: "#5c090d", front: "#4a070a", floor: "#2a0508", cool: "#ffffff", glow: "#ff5a4a", aura: ["255,120,100", "255,60,50", "255,40,30"], sign: "#ff7a68", tube: "#d1121a", cut: "#17090a", screen: [.72, .02, .035] },
+}[html.dataset.theme || "blue"];
+
 async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const phone = matchMedia("(max-width: 760px)").matches || innerWidth < innerHeight * .8;
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20); scene.background = new T.Color("#060a18"); scene.fog = phone ? new T.Fog("#060a18", 7, 14) : new T.Fog("#060a18", 3.8, 7.5);
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = LOOK.light || 1.28; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20); scene.background = new T.Color(LOOK.night); scene.fog = phone ? new T.Fog(LOOK.night, 7, 14) : new T.Fog(LOOK.night, 3.8, 7.5);
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const [gltf, ...arts] = await Promise.all([new GLTFLoader().loadAsync("models/tv/tv.gltf"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
@@ -63,18 +70,21 @@ async function start() {
   const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
 
   /* ---------- the room itself ---------- */
-  const wood = paint(1024, 512, (x, w, h) => { x.fillStyle = "#5b321b"; x.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { const y = Math.random() * h, d = Math.random(); x.strokeStyle = d < .6 ? `rgba(28,10,2,${Math.random() * .3})` : `rgba(190,110,60,${Math.random() * .2})`; x.lineWidth = .5 + Math.random() * 3.5; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + Math.random() * 26 - 13, w * .6, y + Math.random() * 26 - 13, w, y + Math.random() * 10 - 5); x.stroke(); } });
+  const wood = paint(1024, 512, (x, w, h) => { x.fillStyle = LOOK.wood[0]; x.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { const y = Math.random() * h, d = Math.random(); x.strokeStyle = d < .6 ? `rgba(${LOOK.wood[1]},${Math.random() * .3})` : `rgba(${LOOK.wood[2]},${Math.random() * .2})`; x.lineWidth = .5 + Math.random() * 3.5; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + Math.random() * 26 - 13, w * .6, y + Math.random() * 26 - 13, w, y + Math.random() * 10 - 5); x.stroke(); } });
   wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(2, 1);
   const woodM = new T.MeshStandardMaterial({ map: wood, roughness: .42 });
-  const wall = std("#22347c", .8), slats = new T.InstancedMesh(new T.BoxGeometry(.062, 3.2, .05), wall, 90), M = new T.Matrix4();
-  for (let i = 0; i < 90; i++) slats.setMatrixAt(i, M.makeTranslation((i - 45) * .086, 1.2, -.52)); slats.receiveShadow = slats.castShadow = true; scene.add(slats);
-  box(9, 3.6, .02, std("#101c48", .9), 0, 1.2, -.56);
+  // a painted American wall: smooth plaster with wide picture-frame moulding
+  const grain = paint(512, 512, (x, w, h) => { x.fillStyle = "#808080"; x.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { const v = 128 + (Math.random() - .5) * 70, s = 2 + Math.random() * 7; x.fillStyle = `rgba(${v},${v},${v},.16)`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, s, s * .7, Math.random() * 3, 0, 7); x.fill(); } });
+  grain.wrapS = grain.wrapT = T.RepeatWrapping; grain.repeat.set(9, 3.6); grain.colorSpace = T.NoColorSpace;
+  box(9, 3.6, .02, std(LOOK.wall, .82, { bumpMap: grain, bumpScale: .35 }), 0, 1.2, -.51);
+  const trim = std(LOOK.trim, .6), panel = (a, b, lo, hi) => { for (const [k, t, d] of [[0, .02, .022], [.02, .009, .012], [.05, .006, .008]]) { const A = a + k, B = b - k, L = lo + k, H = hi - k, z = -.5 + d / 2; box(t, H - L, d, trim, A + t / 2, (L + H) / 2, z); box(t, H - L, d, trim, B - t / 2, (L + H) / 2, z); box(B - A, t, d, trim, (A + B) / 2, L + t / 2, z); box(B - A, t, d, trim, (A + B) / 2, H - t / 2, z); } };
+  for (const [a, b] of phone ? [[-1.32, -.72], [-.62, -.02], [.06, .66], [.76, 1.36]] : [[-3.3, -1.68], [-1.56, .06], [.17, .83], [.92, 1.42], [1.54, 3.2]]) panel(a, b, .09, 2.4);
   box(5.4, .07, .86, woodM, 0, -.035, -.06); // cabinet top
   /* the bookcase: tapes stand in rows. Tall screens: every row under the TV. Wide screens: first row on top, the rest below. */
   const n = projects.length, COLS = phone ? 4 : Math.max(4, Math.ceil(n / 2)), ROWS = Math.ceil(n / COLS), BAYS = phone ? ROWS : ROWS - 1;
   const PITCH = phone ? .262 : 1.16 / COLS, S = phone ? 1.52 : Math.min(1.3, PITCH / .223), BAY = .278 * S + .045, BOARD = .032;
   const CASE = phone ? { a: -.57, b: .57 } : { a: -1.27, b: .05 }, caseX = (CASE.a + CASE.b) / 2, floorY = r => -.07 - (r + 1) * BAY - r * BOARD, FOOT = BAYS ? floorY(BAYS - 1) - BOARD : -.4;
-  const inner = std("#432410", .75), front0 = std("#31190b", .6), tall = -.07 - FOOT + .3;
+  const inner = std(LOOK.inner, .75), front0 = std(LOOK.front, .6), tall = -.07 - FOOT + .3;
   box(CASE.b - CASE.a + .1, tall, .02, inner, caseX, -.07 - tall / 2, .03);
   for (const [a, b] of [[-2.7, CASE.a], [CASE.b, 2.7]]) box(b - a, tall, .8, front0, (a + b) / 2, -.07 - tall / 2, -.06);
   for (const x of [CASE.a, CASE.b]) box(.03, tall, .02, woodM, x, -.07 - tall / 2, .345);
@@ -84,22 +94,22 @@ async function start() {
     for (const k of [-.27, .27]) { const l = new T.PointLight("#ffd9b0", .5, 1.5, 1.15); l.position.set(caseX + k * (CASE.b - CASE.a), floorY(r) + BAY * .8, .78); scene.add(l); }
   }
   box(5.4, .3, .8, front0, 0, FOOT - .15, -.055);
-  box(9, .02, 3, std("#0a1026", .5), 0, FOOT - .3, 1.1);
+  box(9, .02, 3, std(LOOK.floor, .5), 0, FOOT - .3, 1.1);
 
-  const lamp = new T.SpotLight("#ffb873", 16, 6, .58, .85, 1.5); lamp.position.set(phone ? -.7 : -1.25, 1.7, 1.25); lamp.target.position.set(phone ? 0 : -.5, phone ? -.1 : .16, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
-  const cool = new T.DirectionalLight("#9db0ff", .7); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
-  const glow = new T.PointLight("#5a78ff", 0, 2.6, 1.5); scene.add(glow);
+  const lamp = new T.SpotLight(LOOK.lamp || "#ffb873", 16, 6, .58, .85, 1.5); lamp.position.set(phone ? -.7 : -1.25, 1.7, 1.25); lamp.target.position.set(phone ? 0 : -.5, phone ? -.1 : .16, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
+  const cool = new T.DirectionalLight(LOOK.cool, LOOK.fill || .7); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
+  const glow = new T.PointLight(LOOK.glow, 0, 2.6, 1.5); scene.add(glow);
 
   /* ---------- the sign: a play button cut in two by the playhead, clips below ---------- */
-  const sign = new T.Group(), warm = new T.Color("#fff0dc"), blue = new T.Color("#ff4b3a"), signParts = [];
+  const sign = new T.Group(), warm = new T.Color(LOOK.tube), blue = new T.Color(LOOK.cut), signParts = [];
   const tube = (pts, color, r = .0078) => { const path = new T.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new T.LineCurve3(new T.Vector3(...pts[i - 1], 0), new T.Vector3(...pts[i], 0)));
     const m = new T.MeshBasicMaterial({ color, toneMapped: false, fog: false }); signParts.push({ m, color }); for (const c of path.curves) sign.add(new T.Mesh(new T.TubeGeometry(c, 1, r, 10), m)); for (const p of pts) { const b = new T.Mesh(new T.SphereGeometry(r, 12, 10), m); b.position.set(...p, 0); sign.add(b); } };
   { const L = -.115, Rr = .135, h = .135, cut = -.005, g = .02, yAt = x => h * (1 - (x - L) / (Rr - L)), a = cut - g, b = cut + g;
     tube([[L, h], [a, yAt(a)], [a, -yAt(a)], [L, -h], [L, h]], warm); tube([[b, yAt(b) - .012], [Rr, -.012], [b, -yAt(b) - .012], [b, yAt(b) - .012]], warm);
     tube([[cut, .165], [cut, -.232]], blue, .0062); tube([[cut - .017, .196], [cut + .017, .196], [cut + .017, .18], [cut, .163], [cut - .017, .18], [cut - .017, .196]], blue, .0062);
     tube([[-.15, -.2], [a - .004, -.2]], warm, .0062); tube([[b + .004, -.2], [.075, -.2]], warm, .0062); tube([[.1, -.2], [.155, -.2]], warm, .0062); }
-  const aura = new T.Mesh(new T.PlaneGeometry(.95, .95), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: T.AdditiveBlending, opacity: 0, map: paint(256, 256, x => { const g = x.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, "rgba(150,165,255,.5)"); g.addColorStop(.4, "rgba(90,115,255,.2)"); g.addColorStop(1, "rgba(60,80,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }) })); aura.position.z = -.015; sign.add(aura);
-  const signLight = new T.PointLight("#8ea4ff", 0, 1.3, 1.2); signLight.position.z = .16; sign.add(signLight);
+  const aura = new T.Mesh(new T.PlaneGeometry(.95, .95), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: T.AdditiveBlending, opacity: 0, map: paint(256, 256, x => { const g = x.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, `rgba(${LOOK.aura[0]},.5)`); g.addColorStop(.4, `rgba(${LOOK.aura[1]},.2)`); g.addColorStop(1, `rgba(${LOOK.aura[2]},0)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }) })); aura.position.z = -.015; sign.add(aura);
+  const signLight = new T.PointLight(LOOK.sign, 0, 1.3, 1.2); signLight.position.z = .16; sign.add(signLight);
   sign.position.set(phone ? -.33 : 1.17, phone ? .39 : .6, -.47); sign.scale.setScalar(phone ? 1.15 : 1.08); scene.add(sign);
   const signOn = k => { for (const p of signParts) p.m.color.copy(p.color).multiplyScalar(.1 + .9 * k); aura.material.opacity = k * .6; signLight.intensity = k * .4; }; signOn(0);
 
@@ -140,7 +150,7 @@ async function start() {
       vec2 c=(q-.5);q=.5+c*(1.+dot(c,c)*.05);
       float band=smoothstep(.09,0.,abs(fract(q.y*.5+time*.11)-.5));float wob=(h(vec2(floor(q.y*240.),floor(time*24.)))-.5);
       q.x+=wob*(.0012+tear*.09)+band*tear*.12;q.y=mix(q.y,fract(q.y+time*3.),step(.6,tear)*.5);
-      vec3 col=vec3(.045,.12,.86)*blue;
+      vec3 col=vec3(${LOOK.screen.map(v => v.toFixed(3)).join()})*blue;
       vec2 qa=fit(q,aspA,s,1.),qb=fit(q,aspB,s,0.);float r=.0011+tear*.012;
       vec3 A=tap(a,qa,r)*inside(qa),B=tap(b,qb,r)*inside(qb);
       col=mix(col,A,1.-blue);col=mix(col,B,mixB);
@@ -211,9 +221,12 @@ async function start() {
   const fitView = () => { const text = $(".room-text"), h1 = $("h1", text), say = $("#pick"), top = text.offsetTop + h1.offsetTop + h1.offsetHeight, near = 1.07, low = FOOT - (phone ? 0 : .03);
     let px, end; if (phone) { const gap = H * .012; end = text.offsetTop + say.offsetTop - gap; const room = end - top - gap; px = Math.min(room / ((.64 - low) * near), W / (1.09 * near)); end -= (room - px * (.64 - low) * near) / 2; }
     else { end = H - 14; px = Math.min(W / 2.5, (end - top - 6) / ((S * .278 + .04 - low) * near), (end - $(".nav").offsetHeight - 10) / ((.68 - low) * near)); end -= Math.max(0, end - top - px * (.68 - low) * near) * .4; }
-    const vh = H / px; fitted = { x: phone ? 0 : -.09, y: low * near + (end - H / 2) / px, d: vh / 2 / tan }; };
+    const vh = H / px; fitted = { x: phone ? 0 : -.09, y: low * near + (end - H / 2) / px, d: vh / 2 / tan };
+    // narrow windows: the sign hangs over the TV instead of leaving the picture
+    if (!phone) { const over = W / px / 2 - .09 < 1.38, up = H / 2 - (.93 + .26 - fitted.y) * px > $(".nav").offsetHeight; sign.userData.over = over && up; sign.position.set(over && up ? TVX : 1.17, over && up ? .93 : .6, -.47); } };
   const aim = new T.Vector3();
-  const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + (phone ? .1 : .16) * (1 - view * .7) - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim); };
+  const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + (phone ? .1 : .16) * (1 - view * .7) - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim);
+    scene.fog.near = Math.max(phone ? 7 : 3.8, cam.position.z + .8); scene.fog.far = scene.fog.near + (phone ? 7 : 3.7); if (sign.userData.over) sign.position.y = .93 + view * .8; }; // the sign leaves while a tape plays; the dark starts behind the wall, however far the camera stands
   const resize = () => { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H = r.height; renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); fitView(); };
   new ResizeObserver(resize).observe(canvas.parentElement); resize();
 
@@ -289,14 +302,14 @@ async function start() {
   window.Room = { play(id) { const it = items.find(i => i.p.id === id); if (!it) return; room.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); setTimeout(() => insert(it), calm ? 0 : 650); }, get state() { return state; }, debug: { U, cam, items, body, main: main.v, get view() { return view; } } };
 
   /* ---------- loop, only while visible ---------- */
-  let raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color("#2747ff"), goal = new T.Color("#2747ff");
+  let raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color(LOOK.glow), goal = new T.Color(LOOK.glow);
   function frame(ms) {
     raf = visible ? requestAnimationFrame(frame) : 0; const t = (ms - t0) / 1000; tweens.forEach(f => f(ms)); U.time.value = calm ? 0 : t % 1000; ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
     const many = lit && state === "idle";
     items.forEach((it, i) => { it.hover += (it.want - it.hover) * .14; const s = it.home, k = it.hover, off = now === it && state !== "idle" ? 0 : 1, push = many && lit !== it ? Math.sign(i - lit.i) * .022 : 0; it.x += (push - it.x) * .12; const float = calm ? 0 : Math.sin(t * 1.3 + i * 1.7) * .003;
       it.g.position.set(s.x + it.x, s.y + k * (it.bay ? .015 : .05) * off + (it.bay ? 0 : it.in), s.z + k * (it.bay ? .27 : .1) + (it.bay ? it.in : 0)); it.g.rotation.set(-.06 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
     if (!calm) { for (let i = 0; i < N; i++) { const a = ds[i]; dp[i * 3] = a[0] + Math.sin(t * .3 + a[3]) * .08; dp[i * 3 + 1] = (a[1] - t * .012 + 20) % 1.1; dp[i * 3 + 2] = a[2] + Math.cos(t * .25 + a[3]) * .06; } dg.attributes.position.needsUpdate = true; }
-    if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set("#2747ff"); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); try { const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } catch {} } } deckText(); }
+    if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set(LOOK.glow); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); try { const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } catch {} } } deckText(); }
     tint.lerp(goal, .12); const lum = Math.max(tint.r, tint.g, tint.b); glow.color.copy(tint).multiplyScalar(1 / Math.max(lum, .02)); glow.intensity = Math.pow(lum, .6) * 1.5; glow.position.set(body.position.x, body.position.y, .55); halo.material.color.copy(glow.color); halo.material.opacity = Math.pow(lum, .6) * .2; halo.position.y = body.position.y;
     lamp.intensity = 40 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
   }
