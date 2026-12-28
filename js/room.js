@@ -47,9 +47,9 @@ const projects = $$("[data-project]").map(el => { const f = $(".frame", el); ret
 async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const phone = matchMedia("(max-width: 760px)").matches || innerWidth < innerHeight * .8;
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20); scene.background = new T.Color("#060a18"); scene.fog = new T.Fog("#060a18", 3.4, 7);
-  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .16;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20); scene.background = new T.Color("#060a18"); scene.fog = phone ? new T.Fog("#060a18", 7, 14) : new T.Fog("#060a18", 3.8, 7.5);
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const [gltf, ...arts] = await Promise.all([new GLTFLoader().loadAsync("models/tv/tv.gltf"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
     ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
@@ -61,20 +61,45 @@ async function start() {
   const wood = paint(1024, 512, (x, w, h) => { x.fillStyle = "#5b321b"; x.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { const y = Math.random() * h, d = Math.random(); x.strokeStyle = d < .6 ? `rgba(28,10,2,${Math.random() * .3})` : `rgba(190,110,60,${Math.random() * .2})`; x.lineWidth = .5 + Math.random() * 3.5; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + Math.random() * 26 - 13, w * .6, y + Math.random() * 26 - 13, w, y + Math.random() * 10 - 5); x.stroke(); } });
   wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(2, 1);
   const woodM = new T.MeshStandardMaterial({ map: wood, roughness: .42 });
-  const wall = std("#1d2c66", .8), slats = new T.InstancedMesh(new T.BoxGeometry(.062, 3.2, .05), wall, 90), M = new T.Matrix4();
+  const wall = std("#22347c", .8), slats = new T.InstancedMesh(new T.BoxGeometry(.062, 3.2, .05), wall, 90), M = new T.Matrix4();
   for (let i = 0; i < 90; i++) slats.setMatrixAt(i, M.makeTranslation((i - 45) * .086, 1.2, -.52)); slats.receiveShadow = slats.castShadow = true; scene.add(slats);
-  box(9, 3.6, .02, std("#0b1536", .9), 0, 1.2, -.56);
+  box(9, 3.6, .02, std("#101c48", .9), 0, 1.2, -.56);
   box(5.4, .07, .86, woodM, 0, -.035, -.06); // cabinet top
-  box(5.4, .5, .8, std("#2a160b", .6), 0, -.32, -.1);
-  const ledge = box(2.4, .045, .3, woodM, 0, -.352, .42); ledge.visible = phone; // step where the tapes stand on tall screens
-  box(9, .02, 3, std("#0a1026", .5), 0, -.9, 1.1);
+  /* the bookcase: tapes stand in rows. Tall screens: every row under the TV. Wide screens: first row on top, the rest below. */
+  const n = projects.length, COLS = phone ? 4 : Math.max(4, Math.ceil(n / 2)), ROWS = Math.ceil(n / COLS), BAYS = phone ? ROWS : ROWS - 1;
+  const PITCH = phone ? .262 : 1.16 / COLS, S = phone ? 1.52 : Math.min(1.3, PITCH / .223), BAY = .278 * S + .045, BOARD = .032;
+  const CASE = phone ? { a: -.57, b: .57 } : { a: -1.27, b: .05 }, caseX = (CASE.a + CASE.b) / 2, floorY = r => -.07 - (r + 1) * BAY - r * BOARD, FOOT = BAYS ? floorY(BAYS - 1) - BOARD : -.4;
+  const inner = std("#432410", .75), front0 = std("#31190b", .6), tall = -.07 - FOOT + .3;
+  box(CASE.b - CASE.a + .1, tall, .02, inner, caseX, -.07 - tall / 2, .03);
+  for (const [a, b] of [[-2.7, CASE.a], [CASE.b, 2.7]]) box(b - a, tall, .8, front0, (a + b) / 2, -.07 - tall / 2, -.06);
+  for (const x of [CASE.a, CASE.b]) box(.03, tall, .02, woodM, x, -.07 - tall / 2, .345);
+  for (let r = 0; r < BAYS; r++) {
+    box(CASE.b - CASE.a, BOARD, .32, woodM, caseX, floorY(r) - BOARD / 2, .2);
+    const strip = new T.Mesh(new T.BoxGeometry(CASE.b - CASE.a - .06, .006, .008), new T.MeshBasicMaterial({ color: "#ffd9a0", toneMapped: false })); strip.position.set(caseX, floorY(r) + BAY - .004, .33); scene.add(strip);
+    for (const k of [-.27, .27]) { const l = new T.PointLight("#ffd9b0", .5, 1.5, 1.15); l.position.set(caseX + k * (CASE.b - CASE.a), floorY(r) + BAY * .8, .78); scene.add(l); }
+  }
+  box(5.4, .3, .8, front0, 0, FOOT - .15, -.055);
+  box(9, .02, 3, std("#0a1026", .5), 0, FOOT - .3, 1.1);
 
   const lamp = new T.SpotLight("#ffb873", 16, 6, .58, .85, 1.5); lamp.position.set(phone ? -.7 : -1.25, 1.7, 1.25); lamp.target.position.set(phone ? 0 : -.5, phone ? -.1 : .16, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
-  const cool = new T.DirectionalLight("#8fa6ff", .55); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
+  const cool = new T.DirectionalLight("#9db0ff", .7); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
   const glow = new T.PointLight("#5a78ff", 0, 2.6, 1.5); scene.add(glow);
 
+  /* ---------- the sign: a play button cut in two by the playhead, clips below ---------- */
+  const sign = new T.Group(), warm = new T.Color("#fff0dc"), blue = new T.Color("#ff4b3a"), signParts = [];
+  const tube = (pts, color, r = .0078) => { const path = new T.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new T.LineCurve3(new T.Vector3(...pts[i - 1], 0), new T.Vector3(...pts[i], 0)));
+    const m = new T.MeshBasicMaterial({ color, toneMapped: false, fog: false }); signParts.push({ m, color }); for (const c of path.curves) sign.add(new T.Mesh(new T.TubeGeometry(c, 1, r, 10), m)); for (const p of pts) { const b = new T.Mesh(new T.SphereGeometry(r, 12, 10), m); b.position.set(...p, 0); sign.add(b); } };
+  { const L = -.115, Rr = .135, h = .135, cut = -.005, g = .02, yAt = x => h * (1 - (x - L) / (Rr - L)), a = cut - g, b = cut + g;
+    tube([[L, h], [a, yAt(a)], [a, -yAt(a)], [L, -h], [L, h]], warm); tube([[b, yAt(b) - .012], [Rr, -.012], [b, -yAt(b) - .012], [b, yAt(b) - .012]], warm);
+    tube([[cut, .165], [cut, -.232]], blue, .0062); tube([[cut - .017, .196], [cut + .017, .196], [cut + .017, .18], [cut, .163], [cut - .017, .18], [cut - .017, .196]], blue, .0062);
+    tube([[-.15, -.2], [a - .004, -.2]], warm, .0062); tube([[b + .004, -.2], [.075, -.2]], warm, .0062); tube([[.1, -.2], [.155, -.2]], warm, .0062); }
+  const aura = new T.Mesh(new T.PlaneGeometry(.95, .95), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: T.AdditiveBlending, opacity: 0, map: paint(256, 256, x => { const g = x.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, "rgba(150,165,255,.5)"); g.addColorStop(.4, "rgba(90,115,255,.2)"); g.addColorStop(1, "rgba(60,80,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }) })); aura.position.z = -.015; sign.add(aura);
+  const signLight = new T.PointLight("#8ea4ff", 0, 1.3, 1.2); signLight.position.z = .16; sign.add(signLight);
+  sign.position.set(phone ? -.33 : 1.17, phone ? .39 : .6, -.47); sign.scale.setScalar(phone ? 1.15 : 1.08); scene.add(sign);
+  const signOn = k => { for (const p of signParts) p.m.color.copy(p.color).multiplyScalar(.1 + .9 * k); aura.material.opacity = k * .6; signLight.intensity = k * .4; }; signOn(0);
+
   /* ---------- tape deck ---------- */
-  const TVX = phone ? 0 : .5, DECK = { w: .6, h: .105, d: .36, z: .02 };
+  const TVX = phone ? .235 : .5, DECK = { w: .6, h: .105, d: .36, z: .02 };
   const deck = new T.Group(); deck.position.set(TVX, 0, DECK.z); scene.add(deck);
   const shell = std("#1c1f2a", .38, { metalness: .55 }), dark = std("#05060a", .5), slotY = .068, front = DECK.d / 2;
   box(DECK.w, .03, DECK.d, shell, 0, .02, 0, deck); box(DECK.w, .014, DECK.d, shell, 0, DECK.h - .007, 0, deck);
@@ -129,7 +154,7 @@ async function start() {
   let osdKey = ""; const setOsd = (tl = "", tr = "", big = "", bl = "", tall = false) => { const k = [tl, tr, big, bl, tall].join("|"); if (k === osdKey) return; osdKey = k; const x = osdC.getContext("2d"); osdC.width = tall ? 776 : 1024; osdC.height = tall ? 1024 : 776; const w = osdC.width, h = osdC.height; x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = '74px "VT323"'; x.fillText(tl, 62, 108); x.textAlign = "right"; x.fillText(tr, w - 62, 108); x.textAlign = "left"; x.fillText(bl, 62, h - 62); if (big) { x.font = '150px "VT323"'; x.textAlign = "center"; x.fillText(big, w / 2, h / 2 + 46); } osdT.dispose(); osdT.needsUpdate = true; };
 
   /* ---------- tapes ---------- */
-  const n = projects.length, S = phone ? Math.min(1, 4.05 / n) : Math.min(1.32, 6.8 / n), B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
+  const B = { w: .158, h: .278, d: .042 }, C = { w: .143, h: .262, d: .035 };
   const tapeSide = std("#0b0c10", .5), reel = std("#e9e7df", .5);
   const items = projects.map((p, i) => {
     const art = ART[p.id] || { bg: "#1b2f74", spine: "#1b2f74", spineInk: "#fff", draw(x, w, h, im) { fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(0,0,0,.8)", .5); x.fillStyle = "#fff"; x.font = `800 ${w * .13}px "Hanken Grotesk"`; x.fillText(p.label, w * .08, h * .92); } };
@@ -145,8 +170,9 @@ async function start() {
     scene.add(tape); tape.visible = false; scene.add(g); g.scale.setScalar(S);
     return { p, i, g, sleeve, tape, wheels, hover: 0, want: 0, x: 0, lift: 0 };
   });
-  const spots = () => items.map((it, i) => (phone ? { x: (i - (items.length - 1) / 2) * .197 * Math.min(1, 4 / n), y: -.3295, z: .46, r: .12 } : { x: -1.09 + i * Math.min(.283, .99 / (n - 1)), y: 0, z: .17 + (i % 2) * .03, r: .24 }));
-  spots().forEach((s, i) => { items[i].home = s; });
+  items.forEach((it, i) => { const c = i % COLS, r = Math.floor(i / COLS), bay = phone ? r : r - 1; it.bay = bay >= 0; it.home = { x: caseX + (c - (COLS - 1) / 2) * PITCH, y: it.bay ? floorY(bay) : 0, z: it.bay ? .2 : .17 + (c % 2) * .03, r: phone ? .1 : .2 }; });
+  // a few blank tapes wait in the first free place
+  if (n % COLS) { const y = phone || ROWS > 1 ? floorY(BAYS - 1) : 0, x = caseX + (n % COLS - (COLS - 1) / 2) * PITCH; for (let i = 0; i < 3; i++) { const o = box(C.h * S * .7, C.d * S, C.w * S, std(["#14161d", "#1b1d25", "#12141a"][i], .5), x + (i % 2) * .01, y + C.d * S * (i + .5), .17); o.rotation.y = [-.06, .08, -.03][i]; const l = new T.Mesh(new T.PlaneGeometry(C.h * S * .52, C.d * S * .6), std(["#f0ede2", "#dfe5f5", "#f3e3c9"][i], .9)); l.position.z = C.w * S / 2 + .0006; o.add(l); } }
   // spare tapes beside the TV
   if (!phone) for (let i = 0; i < 4; i++) { const o = box(C.h, C.d, C.w, std(["#14161d", "#1b1d25", "#12141a", "#191b23"][i], .5), 1.13 + (i % 2) * .012, C.d * (i + .5), .05); o.rotation.y = [-.12, .06, -.03, .18][i]; const l = new T.Mesh(new T.PlaneGeometry(C.h * .8, C.d * .62), std(["#f0ede2", "#dfe5f5", "#f0ede2", "#f3e3c9"][i], .9)); l.position.z = C.w / 2 + .0006; o.add(l); }
   // dust in the lamp light
@@ -171,14 +197,23 @@ async function start() {
   /* ---------- camera ---------- */
   let W = 1, H = 1, view = 0; const tan = Math.tan(cam.fov * Math.PI / 360), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   const shot = (cx, cy, w, h, ox = 0, oy = 0) => { const a = W / H, d = Math.max(h / 2 / tan, w / 2 / tan / a), vh = 2 * d * tan; return { x: cx - ox * vh * a, y: cy - oy * vh, d }; };
+  // tall screens: the TV fills what is left between the name and the card
+  const watchView = (h, w) => { const top = $(".nav").offsetHeight + 4, c = $("#case"), room = Math.max(120, c.offsetTop - top - 8), px = Math.min(room / (h * 1.1), W / ((w + .04) * 1.1)); return { x: TVX, y: DECK.h + h / 2 + (top + room / 2 - H / 2) / px, d: H / px / 2 / tan }; };
   const shots = () => { const side = body.userData.side || 0, sh = mix(TV.h, TV.w, side);
-    return phone ? [shot(0, .02, .86, 1.62, 0, -.152), shot(0, DECK.h + sh / 2, .66, sh * 1.9, 0, .2)] : [shot(-.1, .39, 2.42, 1.1, 0, 0), shot(TVX, DECK.h + sh * .53, mix(TV.w, TV.h, side) / .55, sh * mix(1.12, 1.24, side), .185, mix(-.03, .045, side))]; };
+    return phone ? [fitted, watchView(sh, mix(TV.w, TV.h, side))] : [fitted, shot(TVX, DECK.h + sh * .53, mix(TV.w, TV.h, side) / .55, sh * mix(1.12, 1.24, side), .185, mix(-.03, .045, side))]; };
+  /* frame the shelves between the words: measured, so nothing is ever cut off */
+  let fitted = { x: 0, y: 0, d: 4 };
+  const fitView = () => { const text = $(".room-text"), h1 = $("h1", text), say = $("#pick"), top = text.offsetTop + h1.offsetTop + h1.offsetHeight, near = 1.07, low = FOOT - (phone ? 0 : .03);
+    let px, end; if (phone) { const gap = H * .012; end = text.offsetTop + say.offsetTop - gap; const room = end - top - gap; px = Math.min(room / ((.64 - low) * near), W / (1.09 * near)); end -= (room - px * (.64 - low) * near) / 2; }
+    else { end = H - 14; px = Math.min(W / 2.5, (end - top - 6) / ((S * .278 + .04 - low) * near), (end - $(".nav").offsetHeight - 10) / ((.68 - low) * near)); end -= Math.max(0, end - top - px * (.68 - low) * near) * .4; }
+    const vh = H / px; fitted = { x: phone ? 0 : -.09, y: low * near + (end - H / 2) / px, d: vh / 2 / tan }; };
   const aim = new T.Vector3();
   const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + (phone ? .1 : .16) * (1 - view * .7) - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim); };
-  const resize = () => { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H = r.height; renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
+  const resize = () => { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H = r.height; renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); fitView(); };
   new ResizeObserver(resize).observe(canvas.parentElement); resize();
 
   /* ---------- the deck: insert, play, eject ---------- */
+  let keys = false; addEventListener("keydown", () => { keys = true; }, true); addEventListener("pointerdown", () => { keys = false; }, true); // focus only follows people who use the keyboard
   let state = "idle", now = null, busy = false, next = null;
   const flatQ = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0)));
   const mouth = d => new T.Vector3(TVX - .121, slotY - .004, DECK.z + front + d);
@@ -195,7 +230,7 @@ async function start() {
     if (busy || !it) return; if (now) { if (now === it) return; next = it; return eject(); }
     busy = true; now = it; state = "load"; pick(it, true); room.dataset.state = "load"; html.classList.add("room-busy");
     main.v.src = phone || lean || innerWidth < 1000 ? it.p.small : it.p.tall ? it.p.full : it.p.small; main.v.muted = room.classList.contains("is-muted"); const unlocked = main.v.play().then(() => { main.v.pause(); main.v.currentTime = 0; }).catch(() => {}); // the click unlocks sound
-    idle.v.pause(); shown = ""; const f = flight(it); it.tape.visible = true; f.up(0); setLcd("LOAD"); setOsd();
+    idle.v.pause(); shown = ""; if (it.bay) await pause(340); const f = flight(it); it.tape.visible = true; f.up(0); setLcd("LOAD"); setOsd();
     zap(1); tween(500, t => { U.blue.value = Math.max(U.blue.value, t); });
     thunk(160, .1, .07, 1.2); await tween(480, f.up, ease.out);
     const cameraMove = tween(1500, t => { view = t; }); await tween(980, f.fly); thunk(120, .18, .09, .9);
@@ -204,7 +239,7 @@ async function start() {
     await cameraMove; await unlocked; await tween(260, t => { U.noise.value = t; });
     U.b.value = main.t; U.mixB.value = 1; U.blue.value = 0; U.a.value = blank;
     const go = () => { U.aspB.value = main.v.videoWidth / main.v.videoHeight || 1.78; }; main.v.videoWidth ? go() : main.v.addEventListener("loadedmetadata", go, { once: true });
-    state = "play"; busy = false; room.dataset.state = "play"; html.classList.remove("room-busy"); main.v.play().catch(() => {}); zap(1.2); paintBar(); $("[data-deck=play]")?.focus({ preventScroll: true });
+    state = "play"; busy = false; room.dataset.state = "play"; html.classList.remove("room-busy"); main.v.play().catch(() => {}); zap(1.2); paintBar(); if (keys) $("[data-deck=play]")?.focus({ preventScroll: true });
   }
   async function eject() {
     if (busy || !now) return; busy = true; const it = now; state = "eject"; room.dataset.state = "eject"; html.classList.add("room-busy"); main.v.pause(); setLcd("EJECT"); setOsd("EJECT ▲", "", "", "", it.p.tall); await zap(1); U.mixB.value = 0; U.blue.value = 1; setOsd();
@@ -212,7 +247,7 @@ async function start() {
     const f = flight(it); it.tape.visible = true; f.push(1); thunk(80, .3, .16, .8); tween(1250, t => { view = 1 - t; });
     await tween(460, t => f.push(1 - t), ease.out); tween(240, t => { flap.rotation.x = 1.35 * (1 - t) * .3; }); await tween(820, t => f.fly(1 - t)); await tween(380, t => f.up(1 - t), ease.io); thunk(150, .1, .07, 1); it.tape.visible = false; flap.rotation.x = 0;
     main.v.removeAttribute("src"); main.v.load(); now = null; busy = false; state = "idle"; room.dataset.state = "idle"; html.classList.remove("room-busy"); pick(null);
-    if (next) { const n = next; next = null; insert(n); } else { channel(reelSrc); setLcd("12:00"); it.button?.focus({ preventScroll: true }); }
+    if (next) { const n = next; next = null; insert(n); } else { channel(reelSrc); setLcd("12:00"); if (keys) it.button?.focus({ preventScroll: true }); else document.activeElement?.blur(); }
   }
   main.v.addEventListener("ended", () => { if (state === "play") eject(); });
 
@@ -254,18 +289,18 @@ async function start() {
     raf = visible ? requestAnimationFrame(frame) : 0; const t = (ms - t0) / 1000; tweens.forEach(f => f(ms)); U.time.value = calm ? 0 : t % 1000; ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
     const many = lit && state === "idle";
     items.forEach((it, i) => { it.hover += (it.want - it.hover) * .14; const s = it.home, k = it.hover, off = now === it && state !== "idle" ? 0 : 1, push = many && lit !== it ? Math.sign(i - lit.i) * .022 : 0; it.x += (push - it.x) * .12; const float = calm ? 0 : Math.sin(t * 1.3 + i * 1.7) * .003;
-      it.g.position.set(s.x + it.x, s.y + k * (phone ? .03 : .05) * off + it.in, s.z + k * .1); it.g.rotation.set(-.06 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
+      it.g.position.set(s.x + it.x, s.y + k * (it.bay ? .015 : .05) * off + (it.bay ? 0 : it.in), s.z + k * (it.bay ? .27 : .1) + (it.bay ? it.in : 0)); it.g.rotation.set(-.06 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
     if (!calm) { for (let i = 0; i < N; i++) { const a = ds[i]; dp[i * 3] = a[0] + Math.sin(t * .3 + a[3]) * .08; dp[i * 3 + 1] = (a[1] - t * .012 + 20) % 1.1; dp[i * 3 + 2] = a[2] + Math.cos(t * .25 + a[3]) * .06; } dg.attributes.position.needsUpdate = true; }
-    if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set("#2747ff"); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } } deckText(); }
+    if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set("#2747ff"); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); try { const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } catch {} } } deckText(); }
     tint.lerp(goal, .12); const lum = Math.max(tint.r, tint.g, tint.b); glow.color.copy(tint).multiplyScalar(1 / Math.max(lum, .02)); glow.intensity = Math.pow(lum, .6) * 1.5; glow.position.set(body.position.x, body.position.y, .55); halo.material.color.copy(glow.color); halo.material.opacity = Math.pow(lum, .6) * .2; halo.position.y = body.position.y;
-    lamp.intensity = 34 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
+    lamp.intensity = 40 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
   }
   const live = () => { const should = seenRoom && !document.hidden && !$("#viewer").open; if (should && !visible) { visible = true; if (state === "idle") idle.v.play().catch(() => {}); raf = requestAnimationFrame(frame); } else if (!should && visible) { visible = false; idle.v.pause(); if (state === "play") main.v.pause(); } };
   let seenRoom = true, lampK = 0; new IntersectionObserver(([e]) => { seenRoom = e.isIntersecting; live(); }, { threshold: .02 }).observe(room); document.addEventListener("visibilitychange", live); new MutationObserver(live).observe($("#viewer"), { attributes: true, attributeFilter: ["open"] });
 
   /* ---------- opening: lamp, tapes land, TV comes on ---------- */
   items.forEach(it => { it.in = calm ? 0 : .9; }); setLcd("12:00"); room.dataset.state = "idle"; room.classList.add("ready"); raf = requestAnimationFrame(frame);
-  tween(1100, t => { lampK = t; }, ease.out); setOsd("CH 03", "", "", "");
+  tween(1100, t => { lampK = t; }, ease.out); setOsd("CH 03", "", "", ""); setTimeout(() => tween(900, t => signOn(calm || t > .75 ? 1 : t * (Math.sin(t * 38) > -.2 ? 1 : .15)), x => x), calm ? 0 : 700);
   items.forEach((it, i) => setTimeout(() => tween(900, t => { it.in = .9 * (1 - t); }, bounce), calm ? 0 : 250 + i * 130));
   await pause(700); await tween(420, t => { U.on.value = t; }, ease.out); await tween(500, t => { U.noise.value = 1 - t; }); await pause(500); setOsd("CH 03", "", "", ""); await channel(reelSrc); await pause(1800); if (state === "idle") setOsd();
   if (lean) { U.blue.value = 1; setOsd("", "", "PICK A TAPE"); }

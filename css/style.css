@@ -41,7 +41,8 @@ p{text-wrap:pretty}
 .nav{position:fixed;inset:0 0 auto;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.5rem;padding:.7rem var(--edge);transition:transform .6s var(--out),background .4s}
 .nav.solid{background:var(--black)}
 .nav.away:not(:focus-within){transform:translateY(-101%)}
-.nav-name{font:400 3rem/1 "Six Caps",sans-serif;letter-spacing:.03em;justify-self:start}
+.nav-name{display:flex;align-items:center;gap:.8rem;font:400 3.9rem/.86 "Six Caps",sans-serif;letter-spacing:.03em;justify-self:start}
+.nav-name small{padding-left:.8rem;border-left:3px solid var(--blue);font:700 1rem/1.15 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:0}
 .nav .button{justify-self:end}
 .nav nav{display:flex;gap:clamp(1rem,2.6vw,2.5rem);font-weight:600}
 .nav nav a{padding:.65rem 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .45rem)/0 2px no-repeat;transition:background-size .45s var(--out)}
@@ -54,11 +55,11 @@ p{text-wrap:pretty}
 .loading{position:absolute;inset:0;display:grid;place-content:center;font:2.5rem "VT323",monospace;color:var(--on-black);animation:blink 1s steps(2) infinite}
 .ready .loading,.no-room .loading{display:none}
 @keyframes blink{50%{opacity:.25}}
-.room-text{position:absolute;inset:clamp(4.5rem,10.5svh,6.5rem) var(--edge) 1.4rem;pointer-events:none;transition:opacity .5s,transform .9s var(--out),visibility 0s}
-.room-text h1{font-size:min(10vw,18.5svh);line-height:.93}
+.room-text{position:absolute;inset:clamp(5.4rem,11.5svh,6.8rem) var(--edge) 1.4rem;pointer-events:none;transition:opacity .5s,transform .9s var(--out),visibility 0s}
+.room-text h1{font-size:min(9vw,15.5svh);line-height:.93}
 .room-text h1 span{display:inline-block}
 .room-text h1 span:last-child{display:block}
-.pick{position:absolute;left:0;bottom:0;display:flex;align-items:baseline;gap:1.1rem;color:var(--on-navy)}
+.pick{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-end;gap:.15rem;text-align:right;color:var(--on-navy)}
 .pick b{font:700 2.25rem/1 "Caveat",cursive;color:var(--white)}
 .room:not([data-state=idle])[data-state] .room-text{opacity:0;transform:translateX(-3rem);visibility:hidden;transition-delay:0s,0s,.5s}
 .tapes{position:absolute;left:0;right:0;bottom:0;display:flex;gap:.25rem;height:1px;overflow:hidden;opacity:0}
@@ -246,11 +247,11 @@ p{text-wrap:pretty}
 }
 /* tall screens: TV on top, tapes below, words above */
 @media (max-width:760px),(max-aspect-ratio:4/5){
-  .room{min-height:36rem}
-  .room-text{inset:4.6rem var(--edge) 1rem;text-align:center}
-  .room-text h1{font-size:min(17.5vw,8.6svh)}
-  .room-text h1 span{display:block}
-  .pick{right:0;flex-direction:column;align-items:center;gap:.1rem}
+  .room{min-height:27rem}
+  .room-text{inset:4.8rem var(--edge) .7rem;text-align:center}
+  .room-text h1{font-size:min(17.6vw,8.6svh)}
+  .pick{left:0;align-items:center;gap:0;text-align:center}
+  .pick b{font-size:min(2.1rem,4.4svh)}.pick span{font-size:.94rem;line-height:1.3}
   .case{left:var(--edge);right:var(--edge);top:auto;bottom:5.4rem;width:auto;padding:1.1rem 1.25rem 1.25rem;transform:translate(0,130%) rotate(5deg)}
   [data-state=play] .case{transform:rotate(-.8deg)}
   .case [data-case=description]{display:none}
@@ -259,6 +260,7 @@ p{text-wrap:pretty}
 @media (max-width:760px){
   .nav{grid-template-columns:1fr auto;padding-block:.55rem}
   .nav nav{display:none}
+  .nav-name{font-size:3.6rem;gap:.6rem}.nav-name small{padding-left:.6rem;font-size:.94rem}
   .deck{gap:0}.deck button{padding:0 .75rem}.deck [data-deck=next]{display:none}#deck-seek{margin:0 .3rem}
   .ribbon span{font-size:3rem}.ribbon div{gap:1.5rem}
   .compare,.about-text{grid-template-columns:1fr}
@@ -281,6 +283,9 @@ p{text-wrap:pretty}
 }
 
 
+@media (max-width:760px) and (max-height:680px){
+  .case{padding:.7rem 1rem .8rem;bottom:5rem}.case .note{display:none}.case h2{font-size:2.1rem;margin:.1rem 0 .5rem}.case .button{min-height:2.75rem}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
