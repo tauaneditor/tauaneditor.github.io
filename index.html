@@ -49,7 +49,7 @@
     <p class="loading" aria-hidden="true">Rewinding</p>
     <div class="room-text">
       <h1><span>Video editing</span> <span>that keeps</span> <span>people watching.</span></h1>
-      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape to watch.</b><span>Seven concept projects, played on the TV.</span></p>
+      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape to watch.</b><span>Eight concept projects, played on the TV.</span></p>
     </div>
     <div class="tapes" id="tapes" role="group" aria-label="Tapes"></div>
     <aside class="case" id="case" aria-label="About this video">
@@ -71,9 +71,20 @@
 
   <!-- The tapes come from this list. It is only shown when the browser cannot draw the 3D room. -->
   <section class="work" id="work" aria-label="All videos">
-    <p class="work-note">Seven self-initiated concept projects. None of them was commissioned by a client.</p>
+    <p class="work-note">Eight self-initiated concept projects. None of them was commissioned by a client.</p>
     <!-- A project = one <article>. The viewer reads everything it shows from here. -->
     <div class="projects">
+      <article class="project project--lead" id="empire" data-project data-ratio="landscape">
+        <a class="frame" href="videos/empire.mp4" data-small="videos/empire-small.mp4" data-reveal="frame" aria-label="Play The Empty State Building, 52 seconds">
+          <img src="images/empire.webp" srcset="images/empire-small.webp 960w, images/empire.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A red Empire State Building on black, the words nobody came in giant white letters behind it." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/empire.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:52</time></span>
+        </a>
+        <div class="info">
+          <div><h3 data-title="The Empty State Building" data-short="Empty State">The Empty State Building</h3><p class="category">Documentary / Motion design</p></div>
+          <div><p class="description">The Empire State Building opened and nobody came. One 3D building tells the whole story in red, black and white, with kinetic type cut to the beat.</p><p class="note">Concept film, 16:9. Archival photographs via Wikimedia Commons.</p></div>
+        </div>
+      </article>
       <article class="project project--tall" id="door" data-project data-ratio="portrait">
         <a class="frame" href="videos/door.mp4" data-small="videos/door-small.mp4" data-reveal="frame" aria-label="Play Behind This Door, 21 seconds">
           <img src="images/door.webp" srcset="images/door-small.webp 540w, images/door.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A stone house at dusk with the word house in tall orange letters, the facade showing through them." loading="lazy" decoding="async">
@@ -253,6 +264,6 @@
 <script src="js/viewer.js" defer></script>
 <script src="js/main.js?v=3" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=11"></script>
+<script type="module" src="js/room.js?v=12"></script>
 </body>
 </html>

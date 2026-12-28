@@ -12,6 +12,11 @@ const ease = { out: t => 1 - Math.pow(1 - t, 4), in: t => t * t * t, io: t => (t
 
 /* ---------- cover art, drawn on canvas ---------- */
 const ART = {
+  empire: { bg: "#8c0000", spine: "#a00000", spineInk: "#fff", draw(x, w, h, im) {
+    fill(x, im, 0, 0, w, h); x.textAlign = "left";
+    x.fillStyle = "#0a0a0a"; x.font = `800 ${w * .3}px "Hanken Grotesk"`; const e = x.measureText("EMP").width, y = x.measureText("TY").width, s = w * .88 / (e + y);
+    x.fillRect(0, h * .69, w, h * .31); x.font = `800 ${w * .3 * s}px "Hanken Grotesk"`; x.fillStyle = "#fff"; x.fillText("EMP", w * .06, h * .862); x.fillStyle = "#d80000"; x.fillText("TY", w * .06 + e * s, h * .862);
+    x.fillStyle = "#fff"; x.font = `700 ${w * .098}px "Hanken Grotesk"`; x.fillText("state building", w * .068, h * .94); } },
   door: { bg: "#120d0a", spine: "#1257f5", spineInk: "#fff", draw(x, w, h, im) {
     fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(8,5,3,.92)", .42); x.textAlign = "left"; const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#ffb01f"); g.addColorStop(1, "#ff4a10");
     x.font = `800 ${w * .262}px "Hanken Grotesk"`; x.fillStyle = g; x.fillText("behind", w * .06, h * .76); x.fillStyle = "#fff"; x.font = `800 ${w * .195}px "Hanken Grotesk"`; x.fillText("this door", w * .065, h * .885); } },
