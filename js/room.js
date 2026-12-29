@@ -1,7 +1,8 @@
-/* The room: a tube TV, a tape deck and one VHS box per project. Pick a box, the tape flies into the deck and plays on the TV.
+/* The stage: a red television with a built-in tape slot floats in front of the headline, one VHS box per project below it.
+   Pick a box, the tape flies into the TV and plays.
    Projects are read from the <article data-project> list in index.html; only cover art lives here. */
 import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -57,86 +58,58 @@ const LOOK = {
 }[html.dataset.theme || "blue"];
 
 async function start() {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   const phone = matchMedia("(max-width: 760px)").matches || innerWidth < innerHeight * .8;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = LOOK.light || 1.28; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20); scene.background = new T.Color(LOOK.night); scene.fog = phone ? new T.Fog(LOOK.night, 7, 14) : new T.Fog(LOOK.night, 3.8, 7.5);
-  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20);
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42; // the canvas is transparent: the headline is real text behind it
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const [gltf, ...arts] = await Promise.all([new GLTFLoader().loadAsync("models/tv/tv.gltf"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
-    ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
+  const arts = await Promise.all([...projects.map(p => img(`images/tapes/${p.id}.webp`)),
+    ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });
   const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
 
-  /* ---------- the room itself ---------- */
-  const wood = paint(1024, 512, (x, w, h) => { x.fillStyle = LOOK.wood[0]; x.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { const y = Math.random() * h, d = Math.random(); x.strokeStyle = d < .6 ? `rgba(${LOOK.wood[1]},${Math.random() * .3})` : `rgba(${LOOK.wood[2]},${Math.random() * .2})`; x.lineWidth = .5 + Math.random() * 3.5; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + Math.random() * 26 - 13, w * .6, y + Math.random() * 26 - 13, w, y + Math.random() * 10 - 5); x.stroke(); } });
-  wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(2, 1);
-  const woodM = new T.MeshStandardMaterial({ map: wood, roughness: .42 });
-  // a painted American wall: smooth plaster with wide picture-frame moulding
-  const grain = paint(512, 512, (x, w, h) => { x.fillStyle = "#808080"; x.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { const v = 128 + (Math.random() - .5) * 70, s = 2 + Math.random() * 7; x.fillStyle = `rgba(${v},${v},${v},.16)`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, s, s * .7, Math.random() * 3, 0, 7); x.fill(); } });
-  grain.wrapS = grain.wrapT = T.RepeatWrapping; grain.repeat.set(9, 3.6); grain.colorSpace = T.NoColorSpace;
-  box(9, 3.6, .02, std(LOOK.wall, .82, { bumpMap: grain, bumpScale: .35 }), 0, 1.2, -.51);
-  const trim = std(LOOK.trim, .6), panel = (a, b, lo, hi) => { for (const [k, t, d] of [[0, .02, .022], [.02, .009, .012], [.05, .006, .008]]) { const A = a + k, B = b - k, L = lo + k, H = hi - k, z = -.5 + d / 2; box(t, H - L, d, trim, A + t / 2, (L + H) / 2, z); box(t, H - L, d, trim, B - t / 2, (L + H) / 2, z); box(B - A, t, d, trim, (A + B) / 2, L + t / 2, z); box(B - A, t, d, trim, (A + B) / 2, H - t / 2, z); } };
-  for (const [a, b] of phone ? [[-1.32, -.72], [-.62, -.02], [.06, .66], [.76, 1.36]] : [[-3.3, -1.68], [-1.56, .06], [.17, .83], [.92, 1.42], [1.54, 3.2]]) panel(a, b, .09, 2.4);
-  box(5.4, .07, .86, woodM, 0, -.035, -.06); // cabinet top
-  /* the bookcase: tapes stand in rows. Tall screens: every row under the TV. Wide screens: first row on top, the rest below. */
-  const n = projects.length, COLS = phone ? 4 : Math.max(4, Math.ceil(n / 2)), ROWS = Math.ceil(n / COLS), BAYS = phone ? ROWS : ROWS - 1;
-  const PITCH = phone ? .262 : 1.16 / COLS, S = phone ? 1.52 : Math.min(1.3, PITCH / .223), BAY = .278 * S + .045, BOARD = .032;
-  const CASE = phone ? { a: -.57, b: .57 } : { a: -1.27, b: .05 }, caseX = (CASE.a + CASE.b) / 2, floorY = r => -.07 - (r + 1) * BAY - r * BOARD, FOOT = BAYS ? floorY(BAYS - 1) - BOARD : -.4;
-  const inner = std(LOOK.inner, .75), front0 = std(LOOK.front, .6), tall = -.07 - FOOT + .3;
-  box(CASE.b - CASE.a + .1, tall, .02, inner, caseX, -.07 - tall / 2, .03);
-  for (const [a, b] of [[-2.7, CASE.a], [CASE.b, 2.7]]) box(b - a, tall, .8, front0, (a + b) / 2, -.07 - tall / 2, -.06);
-  for (const x of [CASE.a, CASE.b]) box(.03, tall, .02, woodM, x, -.07 - tall / 2, .345);
-  for (let r = 0; r < BAYS; r++) {
-    box(CASE.b - CASE.a, BOARD, .32, woodM, caseX, floorY(r) - BOARD / 2, .2);
-    const strip = new T.Mesh(new T.BoxGeometry(CASE.b - CASE.a - .06, .006, .008), new T.MeshBasicMaterial({ color: "#ffd9a0", toneMapped: false })); strip.position.set(caseX, floorY(r) + BAY - .004, .33); scene.add(strip);
-    for (const k of [-.27, .27]) { const l = new T.PointLight("#ffd9b0", .5, 1.5, 1.15); l.position.set(caseX + k * (CASE.b - CASE.a), floorY(r) + BAY * .8, .78); scene.add(l); }
-  }
-  box(5.4, .3, .8, front0, 0, FOOT - .15, -.055);
-  box(9, .02, 3, std(LOOK.floor, .5), 0, FOOT - .3, 1.1);
+  /* ---------- the shelves: one row on wide screens, two on phones ---------- */
+  const n = projects.length, COLS = phone ? 4 : n, ROWS = Math.ceil(n / COLS), S = phone ? 1 : .72, TH = .278 * S, STEP = TH + .055, PITCH = phone ? .2 : .143, ROW_W = COLS * PITCH + .03;
+  const shelfM = std("#151012", .22, { metalness: .3 }), edgeM = new T.MeshBasicMaterial({ color: "#e0121c", toneMapped: false });
+  for (let r = 0; r < ROWS; r++) { box(ROW_W, .014, .16, shelfM, 0, r * STEP - .007, 0); const e = new T.Mesh(new T.BoxGeometry(ROW_W, .0035, .002), edgeM); e.position.set(0, r * STEP - .0115, .081); scene.add(e); }
 
-  const lamp = new T.SpotLight(LOOK.lamp || "#ffb873", 16, 6, .58, .85, 1.5); lamp.position.set(phone ? -.7 : -1.25, 1.7, 1.25); lamp.target.position.set(phone ? 0 : -.5, phone ? -.1 : .16, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
+  const lamp = new T.SpotLight(LOOK.lamp || "#ffb873", 16, 6, .58, .85, 1.5);  lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
   const cool = new T.DirectionalLight(LOOK.cool, LOOK.fill || .7); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
   const glow = new T.PointLight(LOOK.glow, 0, 2.6, 1.5); scene.add(glow);
 
-  /* ---------- the sign: a play button cut in two by the playhead, clips below ---------- */
-  const sign = new T.Group(), warm = new T.Color(LOOK.tube), blue = new T.Color(LOOK.cut), signParts = [];
-  const tube = (pts, color, r = .0078) => { const path = new T.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new T.LineCurve3(new T.Vector3(...pts[i - 1], 0), new T.Vector3(...pts[i], 0)));
-    const m = new T.MeshBasicMaterial({ color, toneMapped: false, fog: false }); signParts.push({ m, color }); for (const c of path.curves) sign.add(new T.Mesh(new T.TubeGeometry(c, 1, r, 10), m)); for (const p of pts) { const b = new T.Mesh(new T.SphereGeometry(r, 12, 10), m); b.position.set(...p, 0); sign.add(b); } };
-  { const L = -.115, Rr = .135, h = .135, cut = -.005, g = .02, yAt = x => h * (1 - (x - L) / (Rr - L)), a = cut - g, b = cut + g;
-    tube([[L, h], [a, yAt(a)], [a, -yAt(a)], [L, -h], [L, h]], warm); tube([[b, yAt(b) - .012], [Rr, -.012], [b, -yAt(b) - .012], [b, yAt(b) - .012]], warm);
-    tube([[cut, .165], [cut, -.232]], blue, .0062); tube([[cut - .017, .196], [cut + .017, .196], [cut + .017, .18], [cut, .163], [cut - .017, .18], [cut - .017, .196]], blue, .0062);
-    tube([[-.15, -.2], [a - .004, -.2]], warm, .0062); tube([[b + .004, -.2], [.075, -.2]], warm, .0062); tube([[.1, -.2], [.155, -.2]], warm, .0062); }
-  const aura = new T.Mesh(new T.PlaneGeometry(.95, .95), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: T.AdditiveBlending, opacity: 0, map: paint(256, 256, x => { const g = x.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, `rgba(${LOOK.aura[0]},.5)`); g.addColorStop(.4, `rgba(${LOOK.aura[1]},.2)`); g.addColorStop(1, `rgba(${LOOK.aura[2]},0)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }) })); aura.position.z = -.015; sign.add(aura);
-  const signLight = new T.PointLight(LOOK.sign, 0, 1.3, 1.2); signLight.position.z = .16; sign.add(signLight);
-  sign.position.set(phone ? -.33 : 1.17, phone ? .39 : .6, -.47); sign.scale.setScalar(phone ? 1.15 : 1.08); scene.add(sign);
-  const signOn = k => { for (const p of signParts) p.m.color.copy(p.color).multiplyScalar(.1 + .9 * k); aura.material.opacity = k * .6; signLight.intensity = k * .4; }; signOn(0);
-
-  /* ---------- tape deck ---------- */
-  const TVX = phone ? .235 : .5, DECK = { w: .6, h: .105, d: .36, z: .02 };
-  const deck = new T.Group(); deck.position.set(TVX, 0, DECK.z); scene.add(deck);
-  const shell = std("#1c1f2a", .38, { metalness: .55 }), dark = std("#05060a", .5), slotY = .068, front = DECK.d / 2;
-  box(DECK.w, .03, DECK.d, shell, 0, .02, 0, deck); box(DECK.w, .014, DECK.d, shell, 0, DECK.h - .007, 0, deck);
-  box(.02, DECK.h - .012, DECK.d, shell, -DECK.w / 2 + .01, DECK.h / 2, 0, deck); box(DECK.w - .335, DECK.h - .012, DECK.d, shell, DECK.w / 2 - (DECK.w - .335) / 2, DECK.h / 2, 0, deck);
-  box(.33, .06, .02, dark, -.118, .062, -.1, deck);
-  for (const s of [-1, 1]) box(.05, .012, .05, dark, s * .24, .004, .1, deck);
-  const flap = new T.Group(); flap.position.set(-.121, .0905, front - .006); deck.add(flap); box(.296, .054, .005, std("#0c0e15", .3, { metalness: .4 }), 0, -.028, 0, flap);
+  /* ---------- television: red shell, black face, tape slot in the chin; turns on its side for vertical video ---------- */
+  const TV = { w: .8, h: .56, d: .36 }, TVZ = -.2, SLOT = { x: -.1, y: -.216 }, FACE = TV.d / 2, body = new T.Group(); let TVY = .7; scene.add(body);
+  const red = new T.MeshPhysicalMaterial({ color: "#7c0009", roughness: .34, clearcoat: .8, clearcoatRoughness: .1 }), black = new T.MeshPhysicalMaterial({ color: "#060506", roughness: .3, clearcoat: .35, clearcoatRoughness: .15 }), pit = std("#030304", .8), chrome = std("#d9dadd", .16, { metalness: 1 });
+  const add = (g, m, x, y, z, parent = body) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+  const rounded = (w, h, r) => { const p = new T.Shape(), a = w / 2, b = h / 2; p.moveTo(-a + r, -b); p.lineTo(a - r, -b); p.quadraticCurveTo(a, -b, a, -b + r); p.lineTo(a, b - r); p.quadraticCurveTo(a, b, a - r, b); p.lineTo(-a + r, b); p.quadraticCurveTo(-a, b, -a, b - r); p.lineTo(-a, -b + r); p.quadraticCurveTo(-a, -b, -a + r, -b); return p; };
+  const oval = (w, h, e = 5.5) => [...Array(96)].map((_, i) => { const t = i / 96 * Math.PI * 2, c = Math.cos(t), q = Math.sin(t); return new T.Vector2(Math.sign(c) * Math.abs(c) ** (2 / e) * w / 2, Math.sign(q) * Math.abs(q) ** (2 / e) * h / 2); });
+  const slab = (shape, depth, bevel) => new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 14 });
+  add(new RoundedBoxGeometry(TV.w, TV.h, TV.d, 8, .062), red, 0, 0, 0);
+  add(new RoundedBoxGeometry(TV.w * .88, .09, TV.d * .8, 5, .02), red, 0, -TV.h / 2 - .008, -.01);
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) add(new T.BoxGeometry(.006, .022, .004), pit, s * .23 + (i - 2) * .013, -TV.h / 2 - .03, TV.d * .4 - .0105);
+  add(slab(rounded(.7, .4, .035), .05, .006), black, 0, .048, FACE - .052);
+  const SC = { x: -.1, y: .048, w: .445, h: .3376 };
+  { const f = rounded(.485, .378, .05); f.holes.push(new T.Path(oval(SC.w + .004, SC.h + .004).reverse())); add(slab(f, .012, .006), black, SC.x, SC.y, FACE + .003); }
+  // dials, speaker and buttons
+  { const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(rounded(.168, .366, .014).getPoints(8).map(p => new T.Vector3(p.x, p.y, 0))), new T.LineBasicMaterial({ color: "#6d6669" })); line.position.set(.25, .048, FACE + .0055); body.add(line); }
+  const dialFace = paint(256, 256, x => { x.translate(128, 128); x.fillStyle = "#0a0a0b"; x.beginPath(); x.arc(0, 0, 126, 0, 7); x.fill(); x.strokeStyle = x.fillStyle = "#f3eeea"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = '700 24px "Hanken Grotesk"'; for (let i = 0; i < 12; i++) { x.save(); x.rotate(i * Math.PI / 6); x.fillText(String(i + 2), 0, -106); x.restore(); } });
+  const dials = [.166, .066].map((y, i) => { const g = new T.Group(); g.position.set(.25, y, FACE + .006); body.add(g); const f = new T.Mesh(new T.CircleGeometry(.044, 48), new T.MeshStandardMaterial({ map: dialFace, roughness: .5 })); g.add(f); const k = new T.Group(); k.position.z = .001; g.add(k);
+    const c = new T.Mesh(new T.CylinderGeometry(.0275, .031, .02, 40), chrome); c.rotation.x = Math.PI / 2; c.position.z = .01; c.castShadow = true; k.add(c); const h = new T.Mesh(new RoundedBoxGeometry(.012, .054, .014, 3, .004), chrome); h.position.z = .026; h.castShadow = true; k.add(h); k.rotation.z = i ? .5 : -.7; return k; });
+  { const holes = new T.InstancedMesh(new T.CircleGeometry(.0046, 14), new T.MeshBasicMaterial({ color: "#000" }), 56), rims = new T.InstancedMesh(new T.RingGeometry(.0046, .006, 16), std("#5a5456", .3, { metalness: .8 }), 56), m = new T.Matrix4(); for (let i = 0; i < 56; i++) { m.setPosition(.25 + (i % 8 - 3.5) * .0178, -.012 - Math.floor(i / 8) * .0165, FACE + .0052); holes.setMatrixAt(i, m); rims.setMatrixAt(i, m); } body.add(holes, rims); }
+  // aerial, folds away when the set lies on its side
+  const aerial = new T.Group(); aerial.position.set(.06, TV.h / 2 - .004, -.06); body.add(aerial);
+  { const b = new T.Mesh(new T.SphereGeometry(.03, 24, 12, 0, 7, 0, Math.PI / 2), black); aerial.add(b); for (const [a, l] of [[.98, .4], [-.5, .24]]) { const g = new T.Group(); g.rotation.z = a; g.position.y = .02; aerial.add(g); const rod = new T.Mesh(new T.CylinderGeometry(.0022, .0036, l, 10), chrome); rod.position.y = l / 2; g.add(rod); const tip = new T.Mesh(new T.SphereGeometry(.0065, 14, 10), chrome); tip.position.y = l; g.add(tip); } }
+  // the tape slot
+  add(new T.BoxGeometry(.31, .056, .01), black, SLOT.x, SLOT.y, FACE - .0015); add(new T.BoxGeometry(.29, .044, .01), pit, SLOT.x, SLOT.y, FACE - .0005);
+  const flap = new T.Group(); flap.position.set(SLOT.x, SLOT.y + .022, FACE + .0065); body.add(flap); { const f = new T.Mesh(new T.BoxGeometry(.286, .042, .003), std("#17151a", .3, { metalness: .4 })); f.position.y = -.022; flap.add(f); }
   const lcdC = document.createElement("canvas"); lcdC.width = 512; lcdC.height = 128; const lcdT = new T.CanvasTexture(lcdC); lcdT.colorSpace = T.SRGBColorSpace;
-  const lcd = new T.Mesh(new T.PlaneGeometry(.16, .04), new T.MeshBasicMaterial({ map: lcdT, toneMapped: false })); lcd.position.set(.155, .066, front + .0015); deck.add(lcd);
-  for (let i = 0; i < 5; i++) box(.024, .01, .008, std(i ? "#5a6072" : "#d8dbe6", .35, { metalness: .6 }), .087 + i * .034, .03, front + .002, deck);
-  const led = new T.Mesh(new T.SphereGeometry(.0035, 12, 8), new T.MeshBasicMaterial({ color: "#ff3b30" })); led.position.set(.262, .066, front + .002); deck.add(led);
-  let lcdNow = ""; const setLcd = s => { if (s === lcdNow) return; lcdNow = s; const x = lcdC.getContext("2d"); x.fillStyle = "#03060c"; x.fillRect(0, 0, 512, 128); x.fillStyle = "#7fd8ff"; x.shadowColor = "#39a0ff"; x.shadowBlur = 16; x.font = '104px "VT323"'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(s, 256, 68); lcdT.needsUpdate = true; };
+  add(new T.BoxGeometry(.156, .046, .01), black, .25, SLOT.y, FACE - .0015); const lcd = new T.Mesh(new T.PlaneGeometry(.146, .0365), new T.MeshBasicMaterial({ map: lcdT, toneMapped: false })); lcd.position.set(.25, SLOT.y, FACE + .0045); body.add(lcd);
+  let lcdNow = ""; const setLcd = s => { if (s === lcdNow) return; lcdNow = s; const x = lcdC.getContext("2d"); x.fillStyle = "#03060c"; x.fillRect(0, 0, 512, 128); x.fillStyle = "#ff6a5c"; x.shadowColor = "#ff2a1a"; x.shadowBlur = 16; x.font = '104px "VT323"'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(s, 256, 68); lcdT.needsUpdate = true; };
 
-  /* ---------- television: turns on its side for vertical video ---------- */
-  const tv = gltf.scene, bb = new T.Box3().setFromObject(tv), size = bb.getSize(new T.Vector3()), mid = bb.getCenter(new T.Vector3()), K = .52 / size.y;
-  tv.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8; } });
-  const TV = { w: size.x * K, h: size.y * K, d: size.z * K }, body = new T.Group(); tv.scale.setScalar(K); tv.position.copy(mid).multiplyScalar(-K); body.add(tv); scene.add(body);
-  const restY = t => DECK.h + mix(TV.h, TV.w, t) / 2;
-  body.position.set(TVX, restY(0), -.04);
-  // a sheet pressed onto the curved glass
-  const R = { x0: -.158, x1: .157, y0: .139, y1: .378 }, glass = new T.PlaneGeometry(1, 1, 24, 18); tv.updateMatrixWorld(true); body.updateMatrixWorld(true);
-  { const p = glass.attributes.position, rc = new T.Raycaster(), a = new T.Vector3(), b = new T.Vector3(); for (let i = 0; i < p.count; i++) { const X = R.x0 + (p.getX(i) + .5) * (R.x1 - R.x0), Y = R.y0 + (p.getY(i) + .5) * (R.y1 - R.y0); tv.localToWorld(a.set(X, Y, 2)); tv.localToWorld(b.set(X, Y, 0)).sub(a).normalize(); rc.set(a, b); const k = rc.intersectObject(tv, true)[0]; p.setXYZ(i, X, Y, (k ? tv.worldToLocal(k.point.clone()).z : 0) + .0025); } }
+  // the picture tube: a sheet that swells towards the middle
+  const glass = new T.PlaneGeometry(1, 1, 24, 18); { const p = glass.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setXYZ(i, SC.x + x * SC.w, SC.y + y * SC.h, FACE + .0065 + .02 * (1 - 2 * (x * x + y * y))); } glass.computeVertexNormals(); }
   const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
   const osdC = document.createElement("canvas"); osdC.width = 1024; osdC.height = 776; const osdT = new T.CanvasTexture(osdC);
   const U = { a: { value: blank }, b: { value: blank }, osd: { value: osdT }, aspA: { value: 1.78 }, aspB: { value: 1.78 }, mixB: { value: 0 }, noise: { value: 1 }, on: { value: 0 }, side: { value: 0 }, time: { value: 0 }, tear: { value: 0 }, blue: { value: 1 }, gain: { value: 1 } };
@@ -159,11 +132,10 @@ async function start() {
       col*=.9+.1*sin(u.y*776.*1.2);col*=.985+.015*sin(time*47.);
       vec2 v=abs(u-.5)*2.;col*=1.-.42*pow(max(v.x,v.y),5.);
       float line=smoothstep(on*.5+.004,on*.5,abs(u.y-.5));float wide=smoothstep(min(on*6.,1.)*.5+.004,min(on*6.,1.)*.5,abs(u.x-.5));col=(col*gain+(1.-on)*vec3(.9,1.,1.2)*step(.001,on))*line*wide;
-      float edge=smoothstep(1.02,.965,max(v.x,v.y));col*=edge;
+      float rim=pow(v.x,5.5)+pow(v.y,5.5);col*=smoothstep(1.03,.93,rim);if(rim>1.06)discard;
       float fr=pow(1.-max(dot(normalize(n),normalize(e)),0.),3.);col+=vec3(.05,.07,.13)*fr+vec3(.012,.014,.02);
       gl_FragColor=vec4(col,1.);}` }));
-  tv.add(screen);
-  const halo = new T.Mesh(new T.PlaneGeometry(1.5, 1.25), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, map: paint(256, 256, x => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(.45, "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }) })); halo.position.set(TVX, .4, .26); scene.add(halo);
+  body.add(screen);
 
   /* text the deck writes on the picture */
   let osdKey = ""; const setOsd = (tl = "", tr = "", big = "", bl = "", tall = false) => { const k = [tl, tr, big, bl, tall].join("|"); if (k === osdKey) return; osdKey = k; const x = osdC.getContext("2d"); osdC.width = tall ? 776 : 1024; osdC.height = tall ? 1024 : 776; const w = osdC.width, h = osdC.height; x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = '74px "VT323"'; x.fillText(tl, 62, 108); x.textAlign = "right"; x.fillText(tr, w - 62, 108); x.textAlign = "left"; x.fillText(bl, 62, h - 62); if (big) { x.font = '150px "VT323"'; x.textAlign = "center"; x.fillText(big, w / 2, h / 2 + 46); } osdT.dispose(); osdT.needsUpdate = true; };
@@ -185,13 +157,9 @@ async function start() {
     scene.add(tape); tape.visible = false; scene.add(g); g.scale.setScalar(S);
     return { p, i, g, sleeve, tape, wheels, hover: 0, want: 0, x: 0, lift: 0 };
   });
-  items.forEach((it, i) => { const c = i % COLS, r = Math.floor(i / COLS), bay = phone ? r : r - 1; it.bay = bay >= 0; it.home = { x: caseX + (c - (COLS - 1) / 2) * PITCH, y: it.bay ? floorY(bay) : 0, z: it.bay ? .2 : .17 + (c % 2) * .03, r: phone ? .1 : .2 }; });
-  // a few blank tapes wait in the first free place
-  if (n % COLS) { const y = phone || ROWS > 1 ? floorY(BAYS - 1) : 0, x = caseX + (n % COLS - (COLS - 1) / 2) * PITCH; for (let i = 0; i < 3; i++) { const o = box(C.h * S * .7, C.d * S, C.w * S, std(["#14161d", "#1b1d25", "#12141a"][i], .5), x + (i % 2) * .01, y + C.d * S * (i + .5), .17); o.rotation.y = [-.06, .08, -.03][i]; const l = new T.Mesh(new T.PlaneGeometry(C.h * S * .52, C.d * S * .6), std(["#f0ede2", "#dfe5f5", "#f3e3c9"][i], .9)); l.position.z = C.w * S / 2 + .0006; o.add(l); } }
-  // spare tapes beside the TV
-  if (!phone) for (let i = 0; i < 4; i++) { const o = box(C.h, C.d, C.w, std(["#14161d", "#1b1d25", "#12141a", "#191b23"][i], .5), 1.13 + (i % 2) * .012, C.d * (i + .5), .05); o.rotation.y = [-.12, .06, -.03, .18][i]; const l = new T.Mesh(new T.PlaneGeometry(C.h * .8, C.d * .62), std(["#f0ede2", "#dfe5f5", "#f0ede2", "#f3e3c9"][i], .9)); l.position.z = C.w / 2 + .0006; o.add(l); }
+  items.forEach((it, i) => { const c = i % COLS, r = Math.floor(i / COLS); it.home = { x: (c - (COLS - 1) / 2) * PITCH, y: (ROWS - 1 - r) * STEP, z: 0, r: phone ? .08 : .16 }; });
   // dust in the lamp light
-  const N = phone ? 60 : 130, dp = new Float32Array(N * 3), ds = [...Array(N)].map(() => [Math.random() * 2.4 - 1.5, Math.random() * 1.1, Math.random() * .9, Math.random() * 6]), dg = new T.BufferGeometry(); dg.setAttribute("position", new T.BufferAttribute(dp, 3));
+  const N = phone ? 60 : 130, dp = new Float32Array(N * 3), ds = [...Array(N)].map(() => [Math.random() * 2.6 - 1.3, Math.random() * 1.1, Math.random() * .9, Math.random() * 6]), dg = new T.BufferGeometry(); dg.setAttribute("position", new T.BufferAttribute(dp, 3));
   const dust = new T.Points(dg, new T.PointsMaterial({ color: "#ffd9a8", size: .007, transparent: true, opacity: .5, depthWrite: false, map: paint(32, 32, x => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }) })); dust.frustumCulled = false; scene.add(dust);
 
   /* ---------- video ---------- */
@@ -213,20 +181,23 @@ async function start() {
   let W = 1, H = 1, view = 0; const tan = Math.tan(cam.fov * Math.PI / 360), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   const shot = (cx, cy, w, h, ox = 0, oy = 0) => { const a = W / H, d = Math.max(h / 2 / tan, w / 2 / tan / a), vh = 2 * d * tan; return { x: cx - ox * vh * a, y: cy - oy * vh, d }; };
   // tall screens: the TV fills what is left between the name and the card
-  const watchView = (h, w) => { const top = $(".nav").offsetHeight + 4, c = $("#case"), room = Math.max(120, c.offsetTop - top - 8), px = Math.min(room / (h * 1.1), W / ((w + .04) * 1.1)); return { x: TVX, y: DECK.h + h / 2 + (top + room / 2 - H / 2) / px, d: H / px / 2 / tan }; };
-  const shots = () => { const side = body.userData.side || 0, sh = mix(TV.h, TV.w, side);
-    return phone ? [fitted, watchView(sh, mix(TV.w, TV.h, side))] : [fitted, shot(TVX, DECK.h + sh * .53, mix(TV.w, TV.h, side) / .55, sh * mix(1.12, 1.24, side), .185, mix(-.03, .045, side))]; };
-  /* frame the shelves between the words: measured, so nothing is ever cut off */
+  const watchView = (h, w) => { const top = $(".nav").offsetHeight + 4, c = $("#case"), room = Math.max(120, c.offsetTop - top - 8), px = Math.min(room / (h * 1.12), W / ((w + .04) * 1.06)); return { x: 0, y: TVY + (top + room / 2 - H / 2) / px, d: H / px / 2 / tan }; };
+  const shots = () => { const side = body.userData.side || 0, sw = mix(TV.w, TV.h, side), sh = mix(TV.h + .06, TV.w, side); return phone ? [fitted, watchView(sh, sw)] : [fitted, shot(0, TVY, sw / .55, sh * 1.3, .185, .035)]; };
+  /* the poster: word, television, word, shelf. Measured in pixels, then the 3D is placed to match */
   let fitted = { x: 0, y: 0, d: 4 };
-  const fitView = () => { const text = $(".room-text"), h1 = $("h1", text), say = $("#pick"), top = text.offsetTop + h1.offsetTop + h1.offsetHeight, near = 1.07, low = FOOT - (phone ? 0 : .03);
-    let px, end; if (phone) { const gap = H * .012; end = text.offsetTop + say.offsetTop - gap; const room = end - top - gap; px = Math.min(room / ((.64 - low) * near), W / (1.09 * near)); end -= (room - px * (.64 - low) * near) / 2; }
-    else { end = H - 14; px = Math.min(W / 2.5, (end - top - 6) / ((S * .278 + .04 - low) * near), (end - $(".nav").offsetHeight - 10) / ((.68 - low) * near)); end -= Math.max(0, end - top - px * (.68 - low) * near) * .4; }
-    const vh = H / px; fitted = { x: phone ? 0 : -.09, y: low * near + (end - H / 2) / px, d: vh / 2 / tan };
-    // narrow windows: the sign hangs over the TV instead of leaving the picture
-    if (!phone) { const over = W / px / 2 - .09 < 1.38, up = H / 2 - (.93 + .26 - fitted.y) * px > $(".nav").offsetHeight; sign.userData.over = over && up; sign.position.set(over && up ? TVX : 1.17, over && up ? .93 : .6, -.47); } };
+  const w1 = $(".w1"), w2 = $(".w2"), tag = $(".tag-line"), foot = $(".room-foot"), shade3 = $(".tv-shade"), type = document.createElement("canvas").getContext("2d");
+  const fitView = () => {
+    const side = W >= 1120 && W / H > 1.2; room.classList.toggle("wide", side); type.font = '900 200px "Hanken Grotesk"'; type.letterSpacing = "-6px"; const m = type.measureText("EDITING"), capR = type.measureText("E").actualBoundingBoxAscent / 200, up = (1 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 200) / 2 + m.fontBoundingBoxAscent / 200;
+    const nav = $(".nav").offsetHeight + (phone ? 8 : 14), edge = foot.offsetLeft, tagH = side ? 0 : tag.offsetHeight + 8, low = side ? 26 : foot.offsetHeight + (phone ? 20 : 30), avail = H - nav - low - tagH, HIDE = .3, LOW = .17, k = 2 - HIDE - LOW;
+    const cap = Math.min((W - 2 * edge) / (m.width / 200) * capR, H * .185), rows = (ROWS - 1) * STEP + TH, tvH = TV.h + .045, gap = .06;
+    const px = Math.min((avail - k * cap) / (rows + gap + tvH), W * (phone ? .92 : .93) / ROW_W), spare = Math.max(0, avail - k * cap - px * (rows + gap + tvH));
+    const y0 = nav + spare * .35, tvTop = y0 + cap * (1 - HIDE), tvEnd = tvTop + tvH * px, base2 = tvEnd - LOW * cap + cap, floor = H - low - spare * .25, fs = cap / capR;
+    for (const [el, b] of [[w1, y0 + cap], [w2, base2]]) { el.style.fontSize = fs + "px"; el.style.top = b - up * fs + "px"; }
+    tag.style.top = side ? "" : base2 + 8 + "px"; TVY = (floor - (tvTop + TV.h * px / 2)) / px; shade3.style.cssText = `top:${tvTop - .1 * px}px;height:${(tvH + .2) * px}px;width:${1.12 * px}px`;
+    fitted = { x: 0, y: (floor - H / 2) / px, d: H / px / 2 / tan }; lamp.position.set(-1.1, TVY + 1.15, 1.7); lamp.target.position.set(0, TVY - .3, 0);
+  };
   const aim = new T.Vector3();
-  const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + (phone ? .1 : .16) * (1 - view * .7) - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim);
-    scene.fog.near = Math.max(phone ? 7 : 3.8, cam.position.z + .8); scene.fog.far = scene.fog.near + (phone ? 7 : 3.7); if (sign.userData.over) sign.position.y = .93 + view * .8; }; // the sign leaves while a tape plays; the dark starts behind the wall, however far the camera stands
+  const place = () => { const [a, b] = shots(), x = mix(a.x, b.x, view), y = mix(a.y, b.y, view), d = mix(a.d, b.d, view), k = calm ? 0 : mix(1, .35, view); cam.position.set(x + ptr.sx * .16 * k, y + .03 - ptr.sy * .07 * k, d + .15); aim.set(x + ptr.sx * .02 * k, y, 0); cam.lookAt(aim); };
   const resize = () => { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H = r.height; renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); fitView(); };
   new ResizeObserver(resize).observe(canvas.parentElement); resize();
 
@@ -234,21 +205,21 @@ async function start() {
   let keys = false; addEventListener("keydown", () => { keys = true; }, true); addEventListener("pointerdown", () => { keys = false; }, true); // focus only follows people who use the keyboard
   let state = "idle", now = null, busy = false, next = null;
   const flatQ = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0)));
-  const mouth = d => new T.Vector3(TVX - .121, slotY - .004, DECK.z + front + d);
+  const mouth = d => new T.Vector3(SLOT.x, TVY + SLOT.y, TVZ + FACE + d);
   function flight(it) { // four stops: inside the box, above it, in front of the slot, swallowed
     it.g.updateMatrixWorld(true); const q0 = it.g.getWorldQuaternion(new T.Quaternion()), p0 = it.g.localToWorld(new T.Vector3(0, B.h / 2, 0)), p1 = it.g.localToWorld(new T.Vector3(0, B.h * 1.6, .02)), p2 = mouth(C.w / 2 + .05), p3 = mouth(-C.w / 2 - .02);
     const c1 = p1.clone().add(new T.Vector3(0, .16, .22)), c2 = p2.clone().add(new T.Vector3(phone ? .1 : -.12, .12, .32)), curve = new T.CubicBezierCurve3(p1, c1, c2, p2);
     return { up: t => { it.tape.scale.setScalar(S); it.tape.position.lerpVectors(p0, p1, t); it.tape.quaternion.copy(q0); }, fly: t => { it.tape.scale.setScalar(mix(S, 1, t)); curve.getPoint(t, it.tape.position); it.tape.quaternion.slerpQuaternions(q0, flatQ, ease.io(clamp(t * 1.15))); if (!calm) it.tape.rotateY(Math.sin(t * Math.PI) * .5); }, push: t => { it.tape.position.lerpVectors(p2, p3, t); it.tape.quaternion.copy(flatQ); flap.rotation.x = clamp(t * 3) * 1.35; } };
   }
   const turn = async on => { const from = body.userData.side || 0; if (from === +on) return; if (calm) { set(+on); return; } let flipped = false; await tween(900, t => { const s = mix(from, +on, t); set(s, Math.sin(t * Math.PI) * .1); if (!flipped && t > .5) { flipped = true; U.side.value = +on; } }); thunk(70, .25, .2, .3); await tween(260, t => { body.rotation.z = (body.userData.side ? -Math.PI / 2 : 0) + Math.sin(t * Math.PI * 2) * .012 * (1 - t); }, ease.out);
-    function set(s, lift = 0) { body.userData.side = s; body.rotation.z = -s * Math.PI / 2; body.position.y = restY(s) + lift; if (calm) U.side.value = on ? 1 : 0; } };
+    function set(s, lift = 0) { body.userData.side = s; body.rotation.z = -s * Math.PI / 2; body.userData.lift = lift; if (calm) U.side.value = on ? 1 : 0; } };
   const deckText = () => { if (state === "play") { const t = main.v.currentTime || 0, s = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`; setLcd(main.v.paused ? "PAUSE" : "▶ " + s); setOsd(t < 3.2 || main.v.paused ? (main.v.paused ? "PAUSE" : "PLAY ►") : "", t < 3.2 || main.v.paused ? "SP " + s : "", "", "", now.p.tall); } };
 
   async function insert(it) {
     if (busy || !it) return; if (now) { if (now === it) return; next = it; return eject(); }
     busy = true; now = it; state = "load"; pick(it, true); room.dataset.state = "load"; html.classList.add("room-busy");
     main.v.src = phone || lean || innerWidth < 1000 ? it.p.small : it.p.tall ? it.p.full : it.p.small; main.v.muted = room.classList.contains("is-muted"); const unlocked = main.v.play().then(() => { main.v.pause(); main.v.currentTime = 0; }).catch(() => {}); // the click unlocks sound
-    idle.v.pause(); shown = ""; if (it.bay) await pause(340); const f = flight(it); it.tape.visible = true; f.up(0); setLcd("LOAD"); setOsd();
+    idle.v.pause(); shown = ""; dials.forEach((k, i) => { const a = k.rotation.z; tween(500, t => { k.rotation.z = a - t * (i ? .52 : 1.05); }, ease.back); }); const f = flight(it); it.tape.visible = true; f.up(0); setLcd("LOAD"); setOsd();
     zap(1); tween(500, t => { U.blue.value = Math.max(U.blue.value, t); });
     thunk(160, .1, .07, 1.2); await tween(480, f.up, ease.out);
     const cameraMove = tween(1500, t => { view = t; }); await tween(980, f.fly); thunk(120, .18, .09, .9);
@@ -302,23 +273,27 @@ async function start() {
   window.Room = { play(id) { const it = items.find(i => i.p.id === id); if (!it) return; room.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); setTimeout(() => insert(it), calm ? 0 : 650); }, get state() { return state; }, debug: { U, cam, items, body, main: main.v, get view() { return view; } } };
 
   /* ---------- loop, only while visible ---------- */
-  let raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color(LOOK.glow), goal = new T.Color(LOOK.glow);
+  let sway = 0, rise = calm ? 1 : 0, lampK = 0, raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color(LOOK.glow), goal = new T.Color(LOOK.glow);
   function frame(ms) {
     raf = visible ? requestAnimationFrame(frame) : 0; const t = (ms - t0) / 1000; tweens.forEach(f => f(ms)); U.time.value = calm ? 0 : t % 1000; ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
     const many = lit && state === "idle";
     items.forEach((it, i) => { it.hover += (it.want - it.hover) * .14; const s = it.home, k = it.hover, off = now === it && state !== "idle" ? 0 : 1, push = many && lit !== it ? Math.sign(i - lit.i) * .022 : 0; it.x += (push - it.x) * .12; const float = calm ? 0 : Math.sin(t * 1.3 + i * 1.7) * .003;
-      it.g.position.set(s.x + it.x, s.y + k * (it.bay ? .015 : .05) * off + (it.bay ? 0 : it.in), s.z + k * (it.bay ? .27 : .1) + (it.bay ? it.in : 0)); it.g.rotation.set(-.06 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
+      it.g.position.set(s.x + it.x, s.y + k * .03 * off + it.in, s.z + k * .12); it.g.rotation.set(-.03 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
     if (!calm) { for (let i = 0; i < N; i++) { const a = ds[i]; dp[i * 3] = a[0] + Math.sin(t * .3 + a[3]) * .08; dp[i * 3 + 1] = (a[1] - t * .012 + 20) % 1.1; dp[i * 3 + 2] = a[2] + Math.cos(t * .25 + a[3]) * .06; } dg.attributes.position.needsUpdate = true; }
     if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set(LOOK.glow); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); try { const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } catch {} } } deckText(); }
-    tint.lerp(goal, .12); const lum = Math.max(tint.r, tint.g, tint.b); glow.color.copy(tint).multiplyScalar(1 / Math.max(lum, .02)); glow.intensity = Math.pow(lum, .6) * 1.5; glow.position.set(body.position.x, body.position.y, .55); halo.material.color.copy(glow.color); halo.material.opacity = Math.pow(lum, .6) * .2; halo.position.y = body.position.y;
-    lamp.intensity = 40 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
+    tint.lerp(goal, .12); const lum = Math.max(tint.r, tint.g, tint.b); glow.color.copy(tint).multiplyScalar(1 / Math.max(lum, .02)); glow.intensity = Math.pow(lum, .6) * 1.5; glow.position.set(0, TVY, .45);
+    { const f = (1 - (body.userData.side || 0)) * (1 - .72 * view); aerial.visible = f > .02; aerial.scale.setScalar(Math.max(.001, f)); }
+    // it floats while it waits, and holds still while a tape goes in or out
+    sway += ((calm ? 0 : state === "idle" && !busy ? 1 : state === "play" ? .45 : 0) - sway) * .07; const lean3 = state === "idle" ? 1 : .35;
+    body.position.set(0, TVY + (body.userData.lift || 0) + Math.sin(t * 1.15) * .013 * sway + (1 - rise) * .5, TVZ); body.rotation.y = (ptr.sx * .2 * lean3 + Math.sin(t * .62) * .06) * sway; body.rotation.x = (ptr.sy * .1 * lean3 + Math.sin(t * .85 + 1) * .022) * sway;
+    lamp.intensity = 30 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
   }
   const live = () => { const should = seenRoom && !document.hidden && !$("#viewer").open; if (should && !visible) { visible = true; if (state === "idle") idle.v.play().catch(() => {}); raf = requestAnimationFrame(frame); } else if (!should && visible) { visible = false; idle.v.pause(); if (state === "play") main.v.pause(); } };
-  let seenRoom = true, lampK = 0; new IntersectionObserver(([e]) => { seenRoom = e.isIntersecting; live(); }, { threshold: .02 }).observe(room); document.addEventListener("visibilitychange", live); new MutationObserver(live).observe($("#viewer"), { attributes: true, attributeFilter: ["open"] });
+  let seenRoom = true; new IntersectionObserver(([e]) => { seenRoom = e.isIntersecting; live(); }, { threshold: .02 }).observe(room); document.addEventListener("visibilitychange", live); new MutationObserver(live).observe($("#viewer"), { attributes: true, attributeFilter: ["open"] });
 
   /* ---------- opening: lamp, tapes land, TV comes on ---------- */
   items.forEach(it => { it.in = calm ? 0 : .9; }); setLcd("12:00"); room.dataset.state = "idle"; room.classList.add("ready"); raf = requestAnimationFrame(frame);
-  tween(1100, t => { lampK = t; }, ease.out); setOsd("CH 03", "", "", ""); setTimeout(() => tween(900, t => signOn(calm || t > .75 ? 1 : t * (Math.sin(t * 38) > -.2 ? 1 : .15)), x => x), calm ? 0 : 700);
+  tween(1100, t => { lampK = t; }, ease.out); setOsd("CH 03", "", "", ""); tween(1100, t => { rise = t; }, ease.out);
   items.forEach((it, i) => setTimeout(() => tween(900, t => { it.in = .9 * (1 - t); }, bounce), calm ? 0 : 250 + i * 130));
   await pause(700); await tween(420, t => { U.on.value = t; }, ease.out); await tween(500, t => { U.noise.value = 1 - t; }); await pause(500); setOsd("CH 03", "", "", ""); await channel(reelSrc); await pause(1800); if (state === "idle") setOsd();
   if (lean) { U.blue.value = 1; setOsd("", "", "PICK A TAPE"); }

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TAUAN | Video editing for brands and creators</title>
-<meta name="description" content="Video editing for brands, businesses and creators: commercials, real estate films, short-form, talking-head and storytelling edits by TAUAN, independent video editor.">
+<meta name="description" content="Independent video editor for creators, personal brands, real estate and businesses. Short-form, talking head, commercial and property videos, one-off or every month.">
 <meta name="author" content="TAUAN">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0a0606">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TAUAN | Video editing for brands and creators">
 <meta property="og:description" content="Video editing that keeps people watching.">
-<meta property="og:image" content="https://tauaneditor.github.io/images/share.jpg?v=2">
+<meta property="og:image" content="https://tauaneditor.github.io/images/share.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://tauaneditor.github.io/">
@@ -22,7 +22,7 @@
 <link rel="preload" href="fonts/SixCaps.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Hanken.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -38,18 +38,23 @@
     <a href="#top">Tapes</a>
     <a href="#services">Services</a>
     <a href="#process">Process</a>
+    <a href="#monthly">Monthly</a>
     <a href="#about">About</a>
   </nav>
-  <a class="button button--small" href="#contact">Start a project</a>
+  <a class="button button--small" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat><span class="long">Let's talk on WhatsApp</span><span class="short">WhatsApp</span></a>
 </header>
 
 <main>
   <section class="room" id="top" aria-label="Pick a tape" data-reel="videos/preview/reel.mp4" data-reel-small="videos/preview/reel-small.mp4">
+    <div class="room-words">
+      <h1><span class="w1">Video</span> <span class="w2">editing</span> <span class="tag-line">that keeps people watching.</span></h1>
+      <i class="tv-shade" aria-hidden="true"></i>
+    </div>
     <canvas id="room" aria-hidden="true"></canvas>
     <p class="loading" aria-hidden="true">Rewinding</p>
-    <div class="room-text">
-      <h1><span>Video editing</span> <span>that keeps</span> <span>people watching.</span></h1>
+    <div class="room-foot">
       <p class="pick" id="pick" aria-live="polite"><b>Pick a tape to watch.</b><span>Eight concept projects, played on the TV.</span></p>
+      <a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Let's talk on WhatsApp</a>
     </div>
     <div class="tapes" id="tapes" role="group" aria-label="Tapes"></div>
     <aside class="case" id="case" aria-label="About this video">
@@ -182,9 +187,10 @@
   </section>
 
   <section class="services" id="services" aria-labelledby="services-title">
-    <h2 id="services-title" data-reveal>What I can edit for you</h2>
+    <div class="services-head"><h2 id="services-title" data-reveal>What I can edit for you</h2>
+    <p data-reveal>For content creators, personal brands, entrepreneurs, real estate agents, builders and businesses. One video or a steady flow every month.</p></div>
     <ul>
-      <li data-reveal><a href="#top" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercials</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#top" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#top" data-tape="real-estate" data-clip="videos/preview/real-estate.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#top" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#top" data-tape="talking-head" data-clip="videos/preview/compare.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
@@ -209,8 +215,31 @@
         <li><h3>Tell me the goal</h3><p>What the video is for, who should watch it and where it will be posted.</p></li>
         <li><h3>Send the footage</h3><p>Raw clips, voice-over, logo and any reference you like.</p></li>
         <li><h3>I edit</h3><p>Cuts, pacing, titles, motion, colour and sound, built around your message.</p></li>
-        <li><h3>You review</h3><p>You watch it, send your notes and receive the final file ready to post.</p></li>
+        <li><h3>You review</h3><p>You watch it and send your notes. Two rounds of revisions are included, then you get the final file ready to post.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="terms" aria-label="Delivery and revisions">
+    <div data-reveal>
+      <h2>Fast turnaround</h2>
+      <p class="terms-main">Most short videos are delivered in <span class="nowrap">24–48 hours.</span></p>
+      <p>The clock starts once I have all the footage and project details. Longer or more complex projects get a delivery date before we start.</p>
+    </div>
+    <div data-reveal>
+      <h2>2 rounds of revisions included</h2>
+      <p class="terms-main">One round is one complete list of the changes you want.</p>
+      <p>Additional revisions can be arranged depending on project requirements.</p>
+    </div>
+  </section>
+
+  <section class="monthly" id="monthly" aria-labelledby="monthly-title">
+    <h2 id="monthly-title" data-reveal>Your content never stops. Your editing shouldn't either.</h2>
+    <div class="monthly-side" data-reveal>
+      <p>Build a consistent content presence with reliable video editing tailored to your publishing schedule.</p>
+      <p class="monthly-label">Every monthly plan is built around:</p>
+      <ul><li>Videos per month</li><li>Editing complexity</li><li>Delivery frequency</li><li>Project requirements</li></ul>
+      <a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Plan your monthly content</a>
     </div>
   </section>
 
@@ -227,8 +256,9 @@
 
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <p class="osd" aria-hidden="true"><span>STOP ■</span><span data-clock>00:00:00</span></p>
-    <h2 id="contact-title" data-reveal>Your video <br>goes here.</h2>
-    <p class="contact-lead" data-reveal>Have a project in mind? Let's create something worth watching.</p>
+    <h2 id="contact-title" data-reveal>Let's create something worth watching.</h2>
+    <p class="contact-lead" data-reveal>Have a project in mind? Get in touch and let's discuss how I can help bring your vision to life.</p>
+    <p class="contact-cta" data-reveal><a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Let's talk on WhatsApp</a></p>
     <ul class="menu" data-reveal>
       <li><a href="#contact" data-contact="whatsapp"><span>WhatsApp</span><b data-value>WhatsApp</b></a></li>
       <li><a href="#contact" data-contact="email"><span>Email</span><b data-value>Email</b></a></li>
@@ -262,8 +292,8 @@
 
 <script src="js/config.js?v=2" defer></script>
 <script src="js/viewer.js" defer></script>
-<script src="js/main.js?v=3" defer></script>
+<script src="js/main.js?v=4" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=14"></script>
+<script type="module" src="js/room.js?v=15"></script>
 </body>
 </html>

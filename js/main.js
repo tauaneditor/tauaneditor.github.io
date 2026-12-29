@@ -75,7 +75,9 @@
   /* contact: links come from js/config.js */
   const { email = "", instagram = "", whatsapp = "" } = window.SITE || {}, status = $(".contact-status");
   const mail = email && `mailto:${email}?subject=${encodeURIComponent("New project")}`, insta = instagram && `https://www.instagram.com/${instagram.replace(/^@/, "")}/`;
-  const wire = { email: [mail, email], instagram: [insta, "@" + instagram.replace(/^@/, "")], whatsapp: [whatsapp && "https://wa.me/" + whatsapp.replace(/\D/g, ""), whatsapp], start: [mail || insta] };
+  const hello = "Hello, Tauan! I found your portfolio and would like to discuss a video editing project.", chat = whatsapp && "https://wa.me/" + whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(hello).replace(/!/g, "%21");
+  if (chat) $$("[data-chat]").forEach(a => { a.href = chat; });
+  const wire = { email: [mail, email], instagram: [insta, "@" + instagram.replace(/^@/, "")], whatsapp: [chat, whatsapp], start: [mail || insta] };
   $$("[data-contact]").forEach(a => {
     const [href, label] = wire[a.dataset.contact];
     if (href) { a.href = href; if (label) (a.querySelector("[data-value]") || a).textContent = label; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } }
