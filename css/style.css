@@ -1,6 +1,7 @@
 /* TAUAN portfolio. A night edit room: navy, black, white and the blue of an empty VCR channel.
    Six Caps shouts, Hanken Grotesk explains, VT323 is what the tape deck writes, Caveat is the pen on the labels. */
 @font-face{font-family:"Six Caps";src:url(../fonts/SixCaps.ttf);font-display:swap}
+@font-face{font-family:"League Gothic";src:url(../fonts/LeagueGothic.woff2);font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(../fonts/Hanken.ttf);font-weight:100 900;font-display:swap}
 @font-face{font-family:"VT323";src:url(../fonts/VT323.ttf);font-display:swap}
 @font-face{font-family:"Caveat";src:url(../fonts/Caveat.ttf);font-weight:400 700;font-display:swap}
@@ -55,11 +56,29 @@ p{text-wrap:pretty}
 .nav nav a{padding:.65rem 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .45rem)/0 2px no-repeat;transition:background-size .45s var(--out)}
 .nav nav a[aria-current]{background-size:100% 2px}
 
+/* ---------- the opening: PORTFOLIO, the portrait and the scroll that turns it into the TV ---------- */
+.opening{position:relative;height:430svh}
+.opening .room{position:sticky;top:0}
+.anchor{position:absolute;left:0;bottom:0;width:1px;height:100svh}
+.cover{position:absolute;inset:0;background:radial-gradient(70% 75% at 50% 48%,#e01c24,#b90a12 60%,#8f060c)}
+.cover.gone{background:none}
+.pf{position:absolute;inset:0;font:400 20vw/1 "League Gothic","Six Caps",sans-serif;color:var(--white);text-transform:uppercase;margin:0}
+.pf span{position:absolute;opacity:0}
+.cover-photo{display:none}
+.cover-foot{position:absolute;left:var(--edge);right:var(--edge);bottom:1.75rem;display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;pointer-events:none}
+.hello{font-weight:700;font-size:clamp(1.125rem,1.7vw,1.6rem);line-height:1.2;letter-spacing:-.015em;max-width:15em;margin:0}
+.cue{display:flex;align-items:center;gap:.7rem;font-weight:700;margin:0}
+.cue svg{width:1.5rem;height:1.5rem;animation:nudge 1.6s var(--out) infinite}
+@keyframes nudge{0%{transform:translateY(-.4rem)}60%,100%{transform:translateY(.25rem)}}
+.on-cover .nav .button{background:var(--white);color:var(--ink)}.on-cover .nav-name small{border-color:var(--white)}
+.pieces{position:absolute;left:var(--edge);bottom:11vh;margin:0;max-width:7.5em;font:900 clamp(2.5rem,5.2vw,5.5rem)/.98 "Hanken Grotesk",sans-serif;letter-spacing:-.035em;visibility:hidden;pointer-events:none;text-wrap:balance}
+.room h1 .w1{transform:translateX(calc(var(--e,0)*-60vw))}.room h1 .w2{transform:translateX(calc(var(--e,0)*60vw))}
+
 /* ---------- the room ---------- */
 .room{position:relative;height:100svh;min-height:34rem;overflow:clip;background:radial-gradient(60% 55% at 50% 45%,#2c0609,transparent) var(--black)}
 .room>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .8s}
 .room.ready>canvas{opacity:1}
-.loading{position:absolute;inset:0;display:grid;place-content:center;font:2.5rem "VT323",monospace;color:var(--on-black);animation:blink 1s steps(2) infinite}
+.loading{position:absolute;inset:0;display:grid;place-content:center;font:2.5rem "VT323",monospace;color:var(--white);animation:blink 1s steps(2) infinite}
 .ready .loading,.no-room .loading{display:none}
 @keyframes blink{50%{opacity:.25}}
 .room-words{position:absolute;inset:0;transition:opacity .4s,transform .9s var(--out)}
@@ -100,6 +119,7 @@ p{text-wrap:pretty}
 
 /* ---------- plain list: only without 3D ---------- */
 .work{display:none}
+.no-room .opening{height:auto}.no-room .cover{position:relative!important;height:100svh}.no-room .cover-photo{display:block;position:absolute;left:50%;bottom:0;height:86%;width:auto;translate:-46%}
 .no-room .work,html:not(.js) .work{display:block;padding:3rem var(--edge) var(--pad)}
 .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:2.5rem 1.5rem}
 .no-room .room{height:auto;min-height:0;padding:7rem var(--edge) 0}
@@ -184,11 +204,13 @@ p{text-wrap:pretty}
 .nav .short{display:none}.nowrap{white-space:nowrap}
 
 /* ---------- about ---------- */
-.about{padding:var(--pad) 0;background:var(--navy)}
-.about-text{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.5rem clamp(2rem,6vw,6rem);align-items:end;padding:0 var(--edge)}
+.about{padding:0 0 var(--pad);background:var(--navy)}
+.about-text{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(2rem,5vw,5rem);padding:var(--pad) var(--edge) 0;background:radial-gradient(60% 90% at 78% 60%,#e01c24,#b90a12 65%,#8f060c)}
+.about-text h2{align-self:end}.about-text p{max-width:34em;margin:1.5rem 0 clamp(2.5rem,5vw,4.5rem)}
 .about h2{font-size:clamp(4.5rem,10.5vw,11.5rem)}
-.about-text p{font-size:1.25rem;color:var(--on-navy);padding-bottom:.6rem}
-.strip{margin-top:clamp(2.5rem,5vw,4.5rem)}
+.about-text p{font-size:1.25rem;color:var(--white)}
+.about-photo{grid-column:2;grid-row:1/3;align-self:end;justify-self:center;width:min(100%,27rem);height:auto;margin-top:calc(var(--pad)*-.5)}
+.strip{margin-top:0}
 .strip-shots{display:flex;gap:2px;height:clamp(11rem,32vh,20rem);overflow-x:auto;scrollbar-width:none}
 .strip-shots::-webkit-scrollbar{display:none}
 .shot{position:relative;flex:var(--len) 1 0;min-width:0;overflow:hidden;transition:flex-grow .7s var(--out)}
@@ -270,8 +292,6 @@ p{text-wrap:pretty}
 /* ---------- motion ---------- */
 .js [data-reveal=""]{opacity:0;transform:translateY(2.5rem) rotate(1.2deg);transition:opacity .6s var(--out),transform 1s var(--out);transition-delay:calc(var(--i,0)*70ms)}
 .js [data-reveal].in{opacity:1;transform:none}
-.js .room h1 span{animation:rise .9s var(--out) backwards}
-.js .room h1 .w2{animation-delay:.1s}.js .room h1 .tag-line{animation-delay:.35s}
 @keyframes rise{from{opacity:0;transform:translateY(2rem)}}
 ::view-transition-group(film){animation-duration:.65s}
 
@@ -295,6 +315,7 @@ p{text-wrap:pretty}
   .case h2{font-size:min(3.25rem,6.4svh);margin:.15rem 0 .4rem}.case .note{margin:.3rem 0 .8rem}
 }
 @media (max-width:760px){
+  .cover-foot{bottom:1.1rem;flex-direction:row;align-items:flex-end}.hello{font-size:1.05rem;max-width:11.5em}.cue{font-size:0;gap:0}.cue svg{width:2rem;height:2rem}.pieces{left:var(--edge);right:var(--edge);bottom:9vh;font-size:12.5vw;max-width:none}
   .nav{grid-template-columns:1fr auto;padding-block:.55rem}
   .nav nav{display:none}
   .nav-name{font-size:3.6rem;gap:.6rem}.nav-name small{padding-left:.6rem;font-size:.94rem}
@@ -305,6 +326,7 @@ p{text-wrap:pretty}
   .ribbon span{font-size:3rem}.ribbon div{gap:1.5rem}
   .compare,.about-text{grid-template-columns:1fr}
   .compare h2,.about h2{font-size:23vw}
+  .about-text{grid-template-rows:none}.about-text p{margin-bottom:1.5rem}.about-photo{grid-column:1;grid-row:auto;margin-top:0;width:min(82%,22rem)}
   .services a{grid-template-columns:1fr;gap:0;padding-block:.5rem 1rem}.services b{font-size:26vw}
   .services li:nth-child(odd) a{background:#e8e4d6}
   .process-pin{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;align-items:start;gap:1.25rem;padding-top:4.75rem}

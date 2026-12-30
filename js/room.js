@@ -3,11 +3,12 @@
    Projects are read from the <article data-project> list in index.html; only cover art lives here. */
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mosaic, letters, trail, buildable, eclipse } from "./mosaic.js?v=4";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, lean = navigator.connection?.saveData;
-const room = $("#top"), canvas = $("#room"), html = document.documentElement;
+const stage = $("#top"), room = $(".room"), canvas = $("#room"), html = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = { out: t => 1 - Math.pow(1 - t, 4), in: t => t * t * t, io: t => (t < .5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2), back: t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2) };
 
@@ -64,8 +65,8 @@ async function start() {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20);
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42; // the canvas is transparent: the headline is real text behind it
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const arts = await Promise.all([...projects.map(p => img(`images/tapes/${p.id}.webp`)),
-    ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ"))]);
+  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=2"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
+    ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ")), document.fonts.load('100px "League Gothic"', "PORT")]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });
   const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
@@ -73,7 +74,7 @@ async function start() {
   /* ---------- the shelves: one row on wide screens, two on phones ---------- */
   const n = projects.length, COLS = phone ? 4 : n, ROWS = Math.ceil(n / COLS), S = phone ? 1 : .72, TH = .278 * S, STEP = TH + .055, PITCH = phone ? .2 : .143, ROW_W = COLS * PITCH + .03;
   const shelfM = std("#151012", .22, { metalness: .3 }), edgeM = new T.MeshBasicMaterial({ color: "#e0121c", toneMapped: false });
-  for (let r = 0; r < ROWS; r++) { box(ROW_W, .014, .16, shelfM, 0, r * STEP - .007, 0); const e = new T.Mesh(new T.BoxGeometry(ROW_W, .0035, .002), edgeM); e.position.set(0, r * STEP - .0115, .081); scene.add(e); }
+  if (false) for (let r = 0; r < ROWS; r++) { box(ROW_W, .014, .16, shelfM, 0, r * STEP - .007, 0); const e = new T.Mesh(new T.BoxGeometry(ROW_W, .0035, .002), edgeM); e.position.set(0, r * STEP - .0115, .081); scene.add(e); }
 
   const lamp = new T.SpotLight(LOOK.lamp || "#ffb873", 16, 6, .58, .85, 1.5);  lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -.0006; lamp.shadow.radius = 5; lamp.shadow.camera.near = .4; lamp.shadow.camera.far = 5; scene.add(lamp, lamp.target);
   const cool = new T.DirectionalLight(LOOK.cool, LOOK.fill || .7); cool.position.set(2.2, 1.6, 1.6); scene.add(cool);
@@ -157,7 +158,7 @@ async function start() {
     scene.add(tape); tape.visible = false; scene.add(g); g.scale.setScalar(S);
     return { p, i, g, sleeve, tape, wheels, hover: 0, want: 0, x: 0, lift: 0 };
   });
-  items.forEach((it, i) => { const c = i % COLS, r = Math.floor(i / COLS); it.home = { x: (c - (COLS - 1) / 2) * PITCH, y: (ROWS - 1 - r) * STEP, z: 0, r: phone ? .08 : .16 }; });
+  items.forEach((it, i) => { const c = i % COLS, r = Math.floor(i / COLS); it.home = { x: (c - (COLS - 1) / 2) * PITCH, y: (ROWS - 1 - r) * STEP, z: 0, r: phone ? .08 : 0 }; const u = COLS > 1 ? (c - (COLS - 1) / 2) / ((COLS - 1) / 2) : 0; it.home.y += u * u * (phone ? .012 : .05); it.home.z += u * u * (phone ? .03 : .09); it.home.r -= u * (phone ? .16 : .42); it.home.t = -u * (phone ? .03 : .05); });
   // dust in the lamp light
   const N = phone ? 60 : 130, dp = new Float32Array(N * 3), ds = [...Array(N)].map(() => [Math.random() * 2.6 - 1.3, Math.random() * 1.1, Math.random() * .9, Math.random() * 6]), dg = new T.BufferGeometry(); dg.setAttribute("position", new T.BufferAttribute(dp, 3));
   const dust = new T.Points(dg, new T.PointsMaterial({ color: "#ffd9a8", size: .007, transparent: true, opacity: .5, depthWrite: false, map: paint(32, 32, x => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }) })); dust.frustumCulled = false; scene.add(dust);
@@ -165,7 +166,7 @@ async function start() {
   /* ---------- video ---------- */
   const film = (loop, muted) => { const v = document.createElement("video"); v.playsInline = true; v.muted = muted; v.loop = loop; v.preload = "auto"; v.setAttribute("playsinline", ""); const t = new T.VideoTexture(v); t.colorSpace = T.NoColorSpace; t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false; return { v, t }; };
   const idle = film(true, true), main = film(false, false);
-  const reelSrc = $("#top").dataset[phone ? "reelSmall" : "reel"]; let shown = "";
+  const reelSrc = room.dataset[phone ? "reelSmall" : "reel"]; let shown = "";
   const channel = async src => { if (shown === src || lean) return; shown = src; zap(.5); idle.v.src = src; try { await idle.v.play(); if (shown === src) { U.a.value = idle.t; U.aspA.value = idle.v.videoWidth / idle.v.videoHeight; U.blue.value = 0; } } catch {} };
 
   /* ---------- small tween engine ---------- */
@@ -241,6 +242,7 @@ async function start() {
   main.v.addEventListener("ended", () => { if (state === "play") eject(); });
 
   /* ---------- picking ---------- */
+  let sp = 0, goalP = 0, frozen = false, loadK = 0, lastPtr = -1e5; const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); }, out = t => 1 - Math.pow(1 - clamp(t), 3), inn = t => Math.pow(clamp(t), 2.2);
   const say = $("#pick"), card = $("#case"); let lit = null, wait = 0;
   function pick(it, hold) {
     if (lit === it && !hold) return; lit = it; items.forEach(o => { o.want = o === it ? 1 : 0; o.button?.classList.toggle("on", o === it); }); canvas.style.cursor = it && state === "idle" ? "pointer" : "";
@@ -250,8 +252,8 @@ async function start() {
   }
   say.dataset.idle = say.innerHTML;
   const ray = new T.Raycaster(), v2 = new T.Vector2(); const under = e => { const r = canvas.getBoundingClientRect(); v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const k = ray.intersectObjects(items.map(i => i.sleeve))[0]; return k ? items[k.object.userData.i] : null; };
-  room.addEventListener("pointermove", e => { ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = (e.clientY / innerHeight) * 2 - 1; if (state === "idle" && e.pointerType === "mouse" && e.target === canvas) pick(under(e)); });
-  canvas.addEventListener("click", e => { if (state === "play") { toggle(); return; } if (state !== "idle") return; const it = under(e); if (it) insert(it); });
+  room.addEventListener("pointermove", e => { ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = (e.clientY / innerHeight) * 2 - 1; lastPtr = performance.now(); if (state === "idle" && sp > .97 && e.pointerType === "mouse" && e.target === canvas) pick(under(e)); });
+  canvas.addEventListener("click", e => { if (state === "play") { toggle(); return; } if (state !== "idle" || sp < .97) return; const it = under(e); if (it) insert(it); });
   canvas.addEventListener("pointerleave", () => state === "idle" && pick(null));
 
   /* real buttons for keyboard, screen readers and small thumbs */
@@ -270,34 +272,75 @@ async function start() {
   addEventListener("keydown", e => { if (state === "play" && !$("#viewer").open && e.key === "Escape") eject(); });
 
   /* other sections can put a tape in */
-  window.Room = { play(id) { const it = items.find(i => i.p.id === id); if (!it) return; room.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); setTimeout(() => insert(it), calm ? 0 : 650); }, get state() { return state; }, debug: { U, cam, items, body, main: main.v, get view() { return view; } } };
+  window.Room = { play(id) { const it = items.find(i => i.p.id === id); if (!it) return; const go = () => sp > .985 ? insert(it) : setTimeout(go, 60); $("#tv").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); go(); }, get state() { return state; }, get sp() { return sp; }, jump(v) { sp = goalP = v; frozen = true; }, debug: { U, cam, items, body, main: main.v, get view() { return view; } } };
 
   /* ---------- loop, only while visible ---------- */
-  let sway = 0, rise = calm ? 1 : 0, lampK = 0, raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color(LOOK.glow), goal = new T.Color(LOOK.glow);
+  let sway = 0, lampK = 0, raf = 0, visible = true, t0 = performance.now(), tick = 0; const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); probe.canvas.width = probe.canvas.height = 4; const tint = new T.Color(LOOK.glow), goal = new T.Color(LOOK.glow);
   function frame(ms) {
-    raf = visible ? requestAnimationFrame(frame) : 0; const t = (ms - t0) / 1000; tweens.forEach(f => f(ms)); U.time.value = calm ? 0 : t % 1000; ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
+    raf = visible ? requestAnimationFrame(frame) : 0; const t = (ms - t0) / 1000; stageStep(t); tweens.forEach(f => f(ms)); U.time.value = calm ? 0 : t % 1000; ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
     const many = lit && state === "idle";
-    items.forEach((it, i) => { it.hover += (it.want - it.hover) * .14; const s = it.home, k = it.hover, off = now === it && state !== "idle" ? 0 : 1, push = many && lit !== it ? Math.sign(i - lit.i) * .022 : 0; it.x += (push - it.x) * .12; const float = calm ? 0 : Math.sin(t * 1.3 + i * 1.7) * .003;
-      it.g.position.set(s.x + it.x, s.y + k * .03 * off + it.in, s.z + k * .12); it.g.rotation.set(-.03 - k * .06, s.r * (1 - k) - (phone ? 0 : ptr.sx * .1 * k), 0); it.g.position.y += float * k; });
+    items.forEach((it, i) => { it.hover += (it.want - it.hover) * .14; const s = it.home, k = it.hover, off = now === it && state !== "idle" ? 0 : 1, push = many && lit !== it ? Math.sign(i - lit.i) * .022 : 0; it.x += (push - it.x) * .12; const float = calm ? 0 : Math.sin(t * .95 + i * 1.7) * (phone ? .006 : .011), en = out((sp - .72 - i * .016) / .17);
+      const still = now === it && state !== "idle" ? 0 : 1 - k * .7; it.g.visible = en > .001; it.g.position.set(s.x + it.x, s.y + k * .035 * off + float * still - (1 - en) * 1.15, s.z + k * .14 + (1 - en) * .5); it.g.rotation.set(-.03 - k * .06 + Math.sin(t * .7 + i) * .035 * still * (calm ? 0 : 1), s.r * (1 - k) + Math.sin(t * .55 + i * 2.1) * .09 * still * (calm ? 0 : 1) - (phone ? 0 : ptr.sx * .1 * k) + (1 - en) * 3.4, (s.t + Math.sin(t * .8 + i * 1.3) * .02 * (calm ? 0 : 1)) * still); });
     if (!calm) { for (let i = 0; i < N; i++) { const a = ds[i]; dp[i * 3] = a[0] + Math.sin(t * .3 + a[3]) * .08; dp[i * 3 + 1] = (a[1] - t * .012 + 20) % 1.1; dp[i * 3 + 2] = a[2] + Math.cos(t * .25 + a[3]) * .06; } dg.attributes.position.needsUpdate = true; }
     if (tick++ % 8 === 0) { if (U.on.value < .5) goal.set("#000"); else if (U.noise.value > .5) goal.set("#8fa0c8"); else if (U.blue.value > .5) goal.set(LOOK.glow); else { const v = U.mixB.value ? main.v : idle.v; if (v.readyState >= 2) { probe.drawImage(v, 0, 0, 4, 4); try { const d = probe.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } goal.setRGB(r / 4080, g / 4080, b / 4080, T.SRGBColorSpace); } catch {} } } deckText(); }
     tint.lerp(goal, .12); const lum = Math.max(tint.r, tint.g, tint.b); glow.color.copy(tint).multiplyScalar(1 / Math.max(lum, .02)); glow.intensity = Math.pow(lum, .6) * 1.5; glow.position.set(0, TVY, .45);
     { const f = (1 - (body.userData.side || 0)) * (1 - .72 * view); aerial.visible = f > .02; aerial.scale.setScalar(Math.max(.001, f)); }
     // it floats while it waits, and holds still while a tape goes in or out
     sway += ((calm ? 0 : state === "idle" && !busy ? 1 : state === "play" ? .45 : 0) - sway) * .07; const lean3 = state === "idle" ? 1 : .35;
-    body.position.set(0, TVY + (body.userData.lift || 0) + Math.sin(t * 1.15) * .013 * sway + (1 - rise) * .5, TVZ); body.rotation.y = (ptr.sx * .2 * lean3 + Math.sin(t * .62) * .06) * sway; body.rotation.x = (ptr.sy * .1 * lean3 + Math.sin(t * .85 + 1) * .022) * sway;
-    lamp.intensity = 30 * lampK * (1 - view * .55); place(); renderer.render(scene, cam);
+    body.position.set(0, TVY + (body.userData.lift || 0) + Math.sin(t * 1.15) * .013 * sway, TVZ); body.rotation.y = (ptr.sx * .2 * lean3 + Math.sin(t * .62) * .06) * sway; body.rotation.x = (ptr.sy * .1 * lean3 + Math.sin(t * .85 + 1) * .022) * sway;
+    enter();
+    lamp.intensity = 30 * lampK * smooth((sp - .3) / .3) * (1 - view * .55); place(); cam.updateMatrixWorld(); M.pv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); renderer.render(scene, cam);
   }
-  const live = () => { const should = seenRoom && !document.hidden && !$("#viewer").open; if (should && !visible) { visible = true; if (state === "idle") idle.v.play().catch(() => {}); raf = requestAnimationFrame(frame); } else if (!should && visible) { visible = false; idle.v.pause(); if (state === "play") main.v.pause(); } };
+  const live = () => { const should = seenRoom && !document.hidden && !$("#viewer").open; if (should && !visible) { visible = true; if (state === "idle" && idle.v.src) idle.v.play().catch(() => {}); raf = requestAnimationFrame(frame); } else if (!should && visible) { visible = false; idle.v.pause(); if (state === "play") main.v.pause(); } };
   let seenRoom = true; new IntersectionObserver(([e]) => { seenRoom = e.isIntersecting; live(); }, { threshold: .02 }).observe(room); document.addEventListener("visibilitychange", live); new MutationObserver(live).observe($("#viewer"), { attributes: true, attributeFilter: ["open"] });
 
-  /* ---------- opening: lamp, tapes land, TV comes on ---------- */
-  items.forEach(it => { it.in = calm ? 0 : .9; }); setLcd("12:00"); room.dataset.state = "idle"; room.classList.add("ready"); raf = requestAnimationFrame(frame);
-  tween(1100, t => { lampK = t; }, ease.out); setOsd("CH 03", "", "", ""); tween(1100, t => { rise = t; }, ease.out);
-  items.forEach((it, i) => setTimeout(() => tween(900, t => { it.in = .9 * (1 - t); }, bounce), calm ? 0 : 250 + i * 130));
-  await pause(700); await tween(420, t => { U.on.value = t; }, ease.out); await tween(500, t => { U.noise.value = 1 - t; }); await pause(500); setOsd("CH 03", "", "", ""); await channel(reelSrc); await pause(1800); if (state === "idle") setOsd();
-  if (lean) { U.blue.value = 1; setOsd("", "", "PICK A TAPE"); }
+  /* ---------- the opening, driven by scroll ----------
+     0 the portrait, made of video frames   .05 it breaks   .35 the TV arrives spinning   .7 the frames have landed   .8 it turns on   1 pick a tape */
+  const ink = trail(), pieces = mosaic(me, bits, { cols: phone ? 42 : 50, tv: TV, trail: ink.tex, tint: { red: [.72, .035, .065], dark: [.09, .075, .08] } }), M = pieces.U, title = letters(ink.tex, phone), built = buildable(body), dark = eclipse(); scene.add(dark.mesh, pieces.flat, pieces.mesh, title.A, title.B);
+  const cover = $(".cover"), words = $(".room-words"), roomFoot = $(".room-foot"), coverFoot = $(".cover-foot"), line = $(".pieces");
+  const FACE_AT = { x: .42, y: .72 }, PZ = .3; let hP = 1, headX = 0, topP = 0;
+  function dress() { // sizes of the first screen, in pixels, then in the units of the scene
+    const nav = $(".nav").offsetHeight, edge = foot.offsetLeft;
+    hP = phone ? Math.min(H * .98, W * 1.95) : Math.min(H * 1.36, W * .92); topP = phone ? Math.max(nav + 70, H * .235) : Math.max(nav * .62, H * .075); const wpp = 2 * (fitted.d + .15 - PZ) * tan / H; headX = (.5 - FACE_AT.x) * hP * pieces.ratio;
+    M.K.value = hP * wpp; M.O.value.set(headX * wpp, fitted.y + (H / 2 - topP - hP) * wpp, PZ);
+    type.letterSpacing = "0px"; type.font = '200px "League Gothic"'; const wd = s => type.measureText(s).width / 200, cap = type.measureText("P").actualBoundingBoxAscent / 200; let a, b;
+    if (phone) { const fa = (W - 2 * edge) / wd("PORT"), fb = (W - 2 * edge) / wd("FOLIO"), top = nav + 4, base = topP + hP * .13; a = { x: edge, base, fs: fa, sy: (base - top) / (fa * cap), cap: fa * cap }; b = { x: edge, base: H - 112, fs: fb, sy: Math.min(1.3, H * .2 / (fb * cap)), cap: fb * cap }; }
+    else { const head = hP * .335, side = (W - head) / 2 - edge, fs = side / wd("FOLIO") * 1.05, sy = Math.min(1.9, H * .5 / (fs * cap)), base = H * .43 + fs * cap * sy / 2; a = { x: edge + (side - wd("PORT") * fs) * .5, base, fs, sy, cap: fs * cap }; b = { x: W - edge - wd("FOLIO") * fs, base, fs, sy, cap: fs * cap }; }
+    title.layout(W, H, Math.min(devicePixelRatio, 1.5), a, b);
+    dark.U.res.value.set(W, H); dark.U.at.value.set(W / 2, topP + hP * .24);
+  }
+  room.classList.toggle("tall", phone);
+  const readScroll = () => { if (!frozen) goalP = clamp(-stage.getBoundingClientRect().top / Math.max(1, stage.offsetHeight - innerHeight)); };
+  addEventListener("scroll", readScroll, { passive: true }); addEventListener("resize", readScroll); new ResizeObserver(() => dress()).observe(room); dress(); readScroll(); sp = goalP;
+  let lastT = 0, powered = false;
+  function stageStep(t) {
+    const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t; const to = state !== "idle" || busy ? 1 : goalP; sp += (to - sp) * (calm || frozen ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(to - sp) < .0004) sp = to;
+    const brk = clamp((sp - .09) / .68), front = sp < .4; M.time.value = title.U.time.value = calm ? 0 : t; M.load.value = clamp(loadK / .62); M.form.value = 1 - clamp((loadK - .62) / .38); M.cub.value = clamp((sp - .012) / .08); M.brk.value = brk; built.built.value = brk >= 1 ? 2 : (brk - .5) / .45;
+    pieces.mesh.visible = brk < 1; pieces.flat.visible = brk < .12; title.A.visible = title.B.visible = front; title.U.intro.value = clamp(loadK * 1.15); title.U.out.value = clamp((sp - .03) / .27);
+    // the pointer opens the portrait and melts the letters; when nobody is pointing, a slow hand does it from time to time
+    if (front && !calm) { const quiet = performance.now() - lastPtr, own = quiet < 260, ghost = quiet > 2400 && loadK >= 1 && t % 6.4 < 3.3 && sp < .02, gx = .5 + (headX * -.0 + Math.cos(t * 1.9) * hP * .15) / W, gy = 1 - (topP + hP * .25 + Math.sin(t * 2.75) * hP * .13) / H; ink.step(Math.max(dt, .008), own ? (ptr.x + 1) / 2 : gx, own ? 1 - (ptr.y + 1) / 2 * innerHeight / H : gy, own || ghost, W / H); }
+    // the black circle that eats the red
+    const c = clamp((sp - .05) / .3); dark.U.rad.value = (.05 + c * c * 1.05) * Math.hypot(W, H); dark.U.fade.value = 1 - smooth((sp - .36) / .1); dark.mesh.visible = c > 0 && sp < .46; cover.style.visibility = sp > .4 ? "hidden" : ""; cover.classList.toggle("gone", c >= 1); html.classList.toggle("on-cover", c < (phone ? .55 : .5) && stage.getBoundingClientRect().bottom > 80);
+    coverFoot.style.opacity = 1 - clamp(sp / .07); coverFoot.style.visibility = sp > .07 ? "hidden" : ""; const l = smooth((sp - .2) / .08) * (1 - smooth((sp - .5) / .07)); line.style.opacity = l; line.style.transform = `translateY(${(1 - smooth((sp - .2) / .12)) * 2.5 - smooth((sp - .5) / .1) * 2.5}rem)`; line.style.visibility = l > .005 ? "visible" : "hidden";
+    if (state === "idle" && !busy) { const e = out((sp - .76) / .2), f = smooth((sp - .88) / .1); room.style.setProperty("--e", 1 - e); words.style.opacity = clamp(e * 1.6); roomFoot.style.opacity = f; roomFoot.style.visibility = f > .02 ? "visible" : "hidden"; } else { words.style.opacity = roomFoot.style.opacity = roomFoot.style.visibility = ""; }
+    dust.material.opacity = .5 * smooth((sp - .4) / .3);
+    if (sp > .82 && !powered) { powered = true; power(true); } else if (sp < .78 && powered) { powered = false; power(false); }
+  }
+  let turnNo = 0;
+  async function power(on) { const me = ++turnNo; if (!on) { pick(null); idle.v.pause(); shown = ""; clearTimeout(wait); await tween(260, t => { U.on.value = 1 - t; }); return; } U.blue.value = 1; U.noise.value = 1; setOsd("CH 03"); await tween(420, t => { if (me === turnNo) U.on.value = t; }, ease.out); if (me !== turnNo) return; await tween(500, t => { if (me === turnNo) U.noise.value = 1 - t; }); if (me !== turnNo) return; channel(reelSrc); await pause(1500); if (me === turnNo && state === "idle") setOsd(); if (lean) { U.blue.value = 1; setOsd("", "", "PICK A TAPE"); } }
+  function enter() { // the set is not there until its pieces land: it turns slowly and grows while the cubes build it
+    const k = clamp((sp - .42) / .37), back = 1 - smooth(k), idling = state === "idle" && !busy; body.visible = built.built.value > 0;
+    if (idling) { body.rotation.z = -back * .16; body.rotation.y += -back * 1.15; body.rotation.x += back * .3; body.position.y += back * .02; } body.scale.setScalar(idling ? 1 - back * .2 : 1);
+    body.updateMatrixWorld(true); M.tv.value.copy(body.matrixWorld); built.unTv.value.copy(body.matrixWorld).invert();
+  }
+
+  /* ---------- first seconds: the frames gather into the portrait ---------- */
+  setLcd("12:00"); room.dataset.state = "idle";
+  { // draw everything once behind the loading text, so the TV and the tapes never stall the first scroll
+    const seen = []; scene.traverse(o => { seen.push([o, o.visible, o.frustumCulled]); if (o === body || o === pieces.mesh || o === pieces.flat || o === title.A || o === dark.mesh || o === title.B || items.some(i => i.g === o)) o.visible = true; o.frustumCulled = false; }); lamp.intensity = 30; place(); renderer.render(scene, cam); seen.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; });
+  }
+  room.classList.add("ready"); raf = requestAnimationFrame(frame);
+  lampK = 1; setOsd("CH 03", "", "", ""); tween(2900, t => { loadK = t; }, t => t);
 }
-const bounce = t => { const n = 7.5625, d = 2.75; return t < 1 / d ? n * t * t : t < 2 / d ? n * (t -= 1.5 / d) * t + .75 : t < 2.5 / d ? n * (t -= 2.25 / d) * t + .9375 : n * (t -= 2.625 / d) * t + .984375; };
 
 start().catch(err => { console.warn("3D room unavailable, showing the list instead:", err); html.classList.add("no-room"); });

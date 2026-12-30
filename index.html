@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="black">
+<html lang="en" data-theme="black" class="on-cover">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,9 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/SixCaps.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/LeagueGothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Hanken.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=12">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -30,12 +31,12 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#tapes">Skip to the tapes</a>
+<a class="skip" href="#tv">Skip to the tapes</a>
 
 <header class="nav">
   <a class="nav-name" href="#top" aria-label="TAUAN, video editor, back to top">TAUAN<small>Video<br>editor</small></a>
   <nav aria-label="Main">
-    <a href="#top">Tapes</a>
+    <a href="#tv">Tapes</a>
     <a href="#services">Services</a>
     <a href="#process">Process</a>
     <a href="#monthly">Monthly</a>
@@ -45,13 +46,21 @@
 </header>
 
 <main>
-  <section class="room" id="top" aria-label="Pick a tape" data-reel="videos/preview/reel.mp4" data-reel-small="videos/preview/reel-small.mp4">
+  <section class="opening" id="top" aria-label="Portfolio">
+  <i class="anchor" id="tv"></i>
+  <div class="room" aria-label="Pick a tape" data-reel="videos/preview/reel.mp4" data-reel-small="videos/preview/reel-small.mp4">
+    <div class="cover">
+      <p class="pf" aria-label="Portfolio"><span class="pf-a" aria-hidden="true">PORT</span><span class="pf-b" aria-hidden="true">FOLIO</span></p>
+      <img class="cover-photo" src="images/tauan.webp?v=2" width="700" height="1172" alt="Tauan, wearing glasses and a black leather jacket, looking at the camera.">
+    </div>
     <div class="room-words">
       <h1><span class="w1">Video</span> <span class="w2">editing</span> <span class="tag-line">that keeps people watching.</span></h1>
       <i class="tv-shade" aria-hidden="true"></i>
     </div>
     <canvas id="room" aria-hidden="true"></canvas>
     <p class="loading" aria-hidden="true">Rewinding</p>
+    <div class="cover-foot"><p class="hello">I'm Tauan.<br>I edit videos that keep people watching.</p><p class="cue" aria-hidden="true">Scroll to turn on the TV<svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></p></div>
+    <p class="pieces">Every piece is a frame from my videos.</p>
     <div class="room-foot">
       <p class="pick" id="pick" aria-live="polite"><b>Pick a tape to watch.</b><span>Eight concept projects, played on the TV.</span></p>
       <a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Let's talk on WhatsApp</a>
@@ -72,6 +81,7 @@
       <button type="button" class="icon" data-deck="full" aria-label="Full screen, full quality"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
       <button type="button" data-deck="next">Next tape</button>
     </div>
+  </div>
   </section>
 
   <!-- The tapes come from this list. It is only shown when the browser cannot draw the 3D room. -->
@@ -190,11 +200,11 @@
     <div class="services-head"><h2 id="services-title" data-reveal>What I can edit for you</h2>
     <p data-reveal>For content creators, personal brands, entrepreneurs, real estate agents, builders and businesses. One video or a steady flow every month.</p></div>
     <ul>
-      <li data-reveal><a href="#top" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#top" data-tape="real-estate" data-clip="videos/preview/real-estate.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#top" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#top" data-tape="talking-head" data-clip="videos/preview/compare.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#top" data-tape="storytelling" data-clip="videos/preview/storytelling-edison.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="real-estate" data-clip="videos/preview/real-estate.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="talking-head" data-clip="videos/preview/compare.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="storytelling" data-clip="videos/preview/storytelling-edison.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Play the tape</em></a></li>
     </ul>
     <div class="peek" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
   </section>
@@ -247,6 +257,7 @@
     <div class="about-text">
       <h2 id="about-title" data-reveal>Editing with purpose. Stories that stay.</h2>
       <p data-reveal>I'm an independent video editor passionate about visual storytelling, rhythm and creative communication. My focus is turning raw footage into engaging visual experiences.</p>
+      <img class="about-photo" src="images/tauan-about.webp?v=2" width="760" height="1222" alt="Tauan in a black leather jacket, one hand over his face." loading="lazy" decoding="async">
     </div>
     <figure class="strip" data-reveal>
       <div class="strip-shots" id="shots" role="group" aria-label="Every shot of the VANTÉ commercial, in order" tabindex="-1"></div>
@@ -292,8 +303,8 @@
 
 <script src="js/config.js?v=2" defer></script>
 <script src="js/viewer.js" defer></script>
-<script src="js/main.js?v=4" defer></script>
+<script src="js/main.js?v=5" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=15"></script>
+<script type="module" src="js/room.js?v=20"></script>
 </body>
 </html>

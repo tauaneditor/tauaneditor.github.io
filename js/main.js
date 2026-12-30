@@ -18,8 +18,8 @@
   /* the bar steps aside while reading down and returns on the way up */
   const bar = $(".nav"); let last = scrollY;
   addEventListener("scroll", () => {
-    const y = scrollY; if (Math.abs(y - last) < 6) return;
-    bar.classList.toggle("away", y > last && y > 160); bar.classList.toggle("solid", y > 160); last = y;
+    const y = scrollY, stage = $(".opening"), end = stage ? stage.offsetHeight - innerHeight + 160 : 160; if (Math.abs(y - last) < 6) return;
+    bar.classList.toggle("away", y > last && y > end); bar.classList.toggle("solid", y > end); last = y;
   }, { passive: true });
 
   /* silent previews: on hover with a mouse, when centred on touch screens */
