@@ -65,7 +65,7 @@ async function start() {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20);
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42; // the canvas is transparent: the headline is real text behind it
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=2"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
+  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=4"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
     ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ")), document.fonts.load('100px "League Gothic"', "PORT")]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });
