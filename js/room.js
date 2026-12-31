@@ -36,10 +36,7 @@ const ART = {
     x.fillStyle = "#070b16"; x.fillRect(0, 0, w, h); const s = w * 1.42; x.drawImage(im, w * .5 - s * .46, h * .3 - s * .44, s, s);
     const g = x.createLinearGradient(0, h * .5, 0, h * .75); g.addColorStop(0, "rgba(7,11,22,0)"); g.addColorStop(1, "#070b16"); x.fillStyle = g; x.fillRect(0, h * .5, w, h * .5);
     x.fillStyle = "#f1e6cc"; x.textAlign = "center"; x.font = `500 ${w * .17}px "Hanken Grotesk"`; spaced(x, "VANTÉ", w / 2, h * .85, w * .05); x.font = `400 ${w * .062}px "Hanken Grotesk"`; x.fillText("The commercial", w / 2, h * .92); } },
-  storytelling: { bg: "#e9e6df", spine: "#f07f1a", spineInk: "#17120d", draw(x, w, h, im) {
-    x.fillStyle = "#e4e2dc"; x.fillRect(0, 0, w, h); const s = h * .68; x.drawImage(im, 0, 0, im.width, im.height, w * .44 - s * im.width / im.height * .55, h - s, s * im.width / im.height, s);
-    x.fillStyle = "#e4e2dc"; x.fillRect(0, 0, w, h * .325); x.fillStyle = "#15110d"; x.textAlign = "left"; x.font = `800 ${w * .148}px "Hanken Grotesk"`;
-    ["The man", "who never", "gave up"].forEach((t, i) => x.fillText(t, w * .07, h * .1 + i * w * .148)); } },
+  storytelling: { bg: "#151614", spine: "#dd9c10", spineInk: "#17120a", draw(x, w, h, im) { fill(x, im, 0, 0, w, h); } },
 };
 const fill = (x, im, a, b, w, h) => { const k = Math.max(w / im.width, h / im.height), W = im.width * k, H = im.height * k; x.drawImage(im, a + (w - W) / 2, b + (h - H) / 2, W, H); };
 const shade = (x, w, h, c, from) => { const g = x.createLinearGradient(0, h * from, 0, h); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, h * from, w, h); };
@@ -63,7 +60,7 @@ async function start() {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20);
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42; // the canvas is transparent: the headline is real text behind it
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=4"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp?v=2`)),
+  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=4"), img("images/tiles.webp?v=2"), ...projects.map(p => img(`images/tapes/${p.id}.webp?v=3`)),
     ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ")), document.fonts.load('100px "League Gothic"', "PORT")]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });
