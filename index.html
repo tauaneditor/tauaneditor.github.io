@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="TAUAN | Video editing for brands and creators">
 <meta property="og:description" content="Video editing that keeps people watching.">
-<meta property="og:image" content="https://tauaneditor.github.io/images/share.jpg?v=3">
+<meta property="og:image" content="https://tauaneditor.github.io/images/share.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://tauaneditor.github.io/">
@@ -23,7 +23,7 @@
 <link rel="preload" href="fonts/LeagueGothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Hanken.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=15">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -31,12 +31,12 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#tv">Skip to the tapes</a>
+<a class="skip" href="#tv">Skip to the videos</a>
 
 <header class="nav">
   <a class="nav-name" href="#top" aria-label="TAUAN, video editor, back to top">TAUAN<small>Video<br>editor</small></a>
   <nav aria-label="Main">
-    <a href="#tv">Tapes</a>
+    <a href="#tv">Videos</a>
     <a href="#services">Services</a>
     <a href="#process">Process</a>
     <a href="#monthly">Monthly</a>
@@ -48,24 +48,33 @@
 <main>
   <section class="opening" id="top" aria-label="Portfolio">
   <i class="anchor" id="tv"></i>
-  <div class="room" aria-label="Pick a tape" data-reel="videos/preview/reel.mp4?v=2" data-reel-small="videos/preview/reel-small.mp4?v=2">
+  <div class="room" aria-label="Pick a video">
     <div class="cover">
       <p class="pf" aria-label="Portfolio"><span class="pf-a" aria-hidden="true">PORT</span><span class="pf-b" aria-hidden="true">FOLIO</span></p>
       <img class="cover-photo" src="images/tauan.webp?v=4" width="700" height="1172" alt="Tauan, wearing glasses and a black leather jacket, looking at the camera.">
     </div>
+    <canvas class="ambi" aria-hidden="true"></canvas>
     <div class="room-words">
-      <h1><span class="w1">Video</span> <span class="w2">editing</span> <span class="tag-line">that keeps people watching.</span></h1>
-      <i class="tv-shade" aria-hidden="true"></i>
+      <h1><span class="big"><span class="w1">Video</span> <span class="w2">editing</span></span> <span class="tag-line">that keeps people watching.</span></h1>
     </div>
     <canvas id="room" aria-hidden="true"></canvas>
-    <p class="loading" aria-hidden="true">Rewinding</p>
+    <p class="loading" aria-hidden="true">Loading</p>
     <div class="cover-foot"><p class="hello">I'm Tauan.<br>I edit videos that keep people watching.</p><p class="cue" aria-hidden="true">Scroll to turn on the TV<svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></p></div>
     <p class="pieces">Every piece is a frame from my videos.</p>
     <div class="room-foot">
-      <p class="pick" id="pick" aria-live="polite"><b>Pick a tape to watch.</b><span>Eight concept projects, played on the TV.</span></p>
+      <p class="pick"><b>Pick a video to watch.</b></p>
       <a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Let's talk on WhatsApp</a>
     </div>
-    <div class="tapes" id="tapes" role="group" aria-label="Tapes"></div>
+    <div class="tvui" role="group" aria-label="TAUAN TV, eight concept projects">
+      <p class="tvui-boot" aria-hidden="true">TAUAN<i> TV</i></p>
+      <div class="tvui-all">
+        <div class="tvui-top"><b>TAUAN<i> TV</i></b>
+          <div class="tvui-tabs" role="group" aria-label="Show"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false" data-tag="ads">Ads</button><button type="button" aria-pressed="false" data-tag="home">Real estate</button><button type="button" aria-pressed="false" data-tag="short">Short-form</button><button type="button" aria-pressed="false" data-tag="story">Stories</button></div>
+          <span data-ui="clock"></span></div>
+        <div class="tvui-info"><p class="tvui-title" data-ui="title"></p><p class="tvui-cat" data-ui="cat"></p><p class="tvui-desc" data-ui="desc"></p><button type="button" class="tvui-play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>Play</button></div>
+        <div class="tvui-row"></div>
+      </div>
+    </div>
     <aside class="case" id="case" aria-label="About this video">
       <p class="category" data-case="category"></p>
       <h2 data-case="title"></h2>
@@ -73,23 +82,24 @@
       <p class="note" data-case="note"></p>
       <a class="button" href="#contact" data-case="order">I want one like this</a>
     </aside>
-    <div class="deck" role="group" aria-label="Tape deck">
-      <button type="button" data-deck="eject"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7 8H3zM3 14h14v3H3z"/></svg>Eject</button>
+    <div class="deck" role="group" aria-label="Player">
+      <button type="button" data-deck="eject"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3L2 10l7 7v-5h9V8H9z"/></svg>Menu</button>
       <button type="button" class="icon" data-deck="play" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M5 3l12 7-12 7z"/><path class="i-pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
       <input id="deck-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="deck-time">0:00 / 0:00</span>
       <button type="button" class="icon" data-deck="mute" aria-label="Mute"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z"/><path class="i-wave" d="M13.5 6.5a5 5 0 010 7M15.5 4a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="i-cross" d="M13.5 7.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button type="button" class="icon" data-deck="full" aria-label="Full screen, full quality"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
-      <button type="button" data-deck="next">Next tape</button>
+      <button type="button" data-deck="next">Next video</button>
     </div>
   </div>
   </section>
 
-  <!-- The tapes come from this list. It is only shown when the browser cannot draw the 3D room. -->
+  <!-- The TV menu comes from this list. It is only shown when the browser cannot draw the 3D room. -->
   <section class="work" id="work" aria-label="All videos">
     <p class="work-note">Eight self-initiated concept projects. None of them was commissioned by a client.</p>
     <!-- A project = one <article>. The viewer reads everything it shows from here. -->
     <div class="projects">
-      <article class="project project--lead" id="empire" data-project data-ratio="landscape">
+      <article class="project project--lead" id="empire" data-tags="story" data-project data-ratio="landscape">
         <a class="frame" href="videos/empire.mp4" data-small="videos/empire-small.mp4" data-reveal="frame" aria-label="Play The Empty State Building, 52 seconds">
           <img src="images/empire.webp" srcset="images/empire-small.webp 960w, images/empire.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A red Empire State Building on black, the words nobody came in giant white letters behind it." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/empire.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -100,7 +110,7 @@
           <div><p class="description">The Empire State Building opened and nobody came. One 3D building tells the whole story in red, black and white, with kinetic type cut to the beat.</p><p class="note">Concept film, 16:9. Archival photographs via Wikimedia Commons.</p></div>
         </div>
       </article>
-      <article class="project project--tall" id="door" data-project data-ratio="portrait">
+      <article class="project project--tall" id="door" data-tags="home short ads" data-project data-ratio="portrait">
         <a class="frame" href="videos/door.mp4" data-small="videos/door-small.mp4" data-reveal="frame" aria-label="Play Behind This Door, 21 seconds">
           <img src="images/door.webp" srcset="images/door-small.webp 540w, images/door.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A stone house at dusk with the word house in tall orange letters, the facade showing through them." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/door.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -111,7 +121,7 @@
           <div><p class="description">Thirteen shots in twenty-one seconds. Giant captions that follow people through the scene, whip transitions and a camera that never stops.</p><p class="note">Concept edit, vertical 9:16. Stock footage via Pexels.</p></div>
         </div>
       </article>
-      <article class="project project--lead" id="horizon" data-project data-ratio="landscape">
+      <article class="project project--lead" id="horizon" data-tags="home ads" data-project data-ratio="landscape">
         <a class="frame" href="videos/horizon.mp4" data-small="videos/horizon-small.mp4" data-reveal="frame" aria-label="Play Horizon Estates, 37 seconds">
           <img src="images/horizon.webp" srcset="images/horizon-small.webp 960w, images/horizon.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A paper house with a green door standing on the pages of an open pop-up book, a yellow paper sun behind it." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/horizon.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -122,7 +132,7 @@
           <div><p class="description">A pop-up book opens, a paper house rises from the page and its door leads into a real family's move. 3D animation, live footage and sound design in one story.</p><p class="note">Concept film for a fictional brand, 16:9. Live footage via Pexels.</p></div>
         </div>
       </article>
-      <article class="project project--lead" id="elbow" data-project data-ratio="landscape">
+      <article class="project project--lead" id="elbow" data-tags="ads" data-project data-ratio="landscape">
         <a class="frame" href="videos/elbow.mp4" data-small="videos/elbow-small.mp4" data-reveal="frame" aria-label="Play Elbow, 27 seconds">
           <img src="images/elbow.webp" srcset="images/elbow-small.webp 960w, images/elbow.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A 3D phone with a calendar app on cobalt blue, pushing the word elbow apart." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/elbow.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -133,7 +143,7 @@
           <div><p class="description">Meetings fall like blocks and crush the day, until one yellow hour pushes them all aside. A 3D app ad with every hit cut to the beat.</p><p class="note">Concept ad for a fictional app, 16:9.</p></div>
         </div>
       </article>
-      <article class="project project--lead" id="talking-head" data-project data-ratio="landscape">
+      <article class="project project--lead" id="talking-head" data-tags="short" data-project data-ratio="landscape">
         <a class="frame" href="videos/one-watch.mp4" data-small="videos/one-watch-small.mp4" data-reveal="frame" aria-label="Play One Watch, 36 seconds">
           <img src="images/one-watch.webp" srcset="images/one-watch-small.webp 960w, images/one-watch.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A man holding up a gold watch, a giant 3D watch and the words one watch behind him." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/one-watch.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -144,7 +154,7 @@
           <div><p class="description">Thirty-six seconds of someone talking, turned into a story. A 3D watch changes behind him as he grows up, and the question from the first second is answered in the last one.</p><p class="note">Concept edit, 16:9. Practice footage of Iman Gadzhi.</p></div>
         </div>
       </article>
-      <article class="project" id="millionaire" data-project data-ratio="portrait">
+      <article class="project" id="millionaire" data-tags="short" data-project data-ratio="portrait">
         <a class="frame" href="videos/millionaire.mp4" data-small="videos/millionaire-small.mp4" aria-label="Play The Millionaire Fast Track, 30 seconds">
           <img src="images/millionaire.webp" srcset="images/millionaire-small.webp 540w, images/millionaire.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A man with a white beard at a podcast microphone, a large gold coin behind his head." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/millionaire.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -155,7 +165,7 @@
           <div><p class="description">Thirty seconds cut from a long podcast interview, with a hook in the first second, 3D gold and the numbers shown as they are said.</p><p class="note">Concept edit, vertical 9:16. Interview footage of Myron Golden.</p></div>
         </div>
       </article>
-      <article class="project " id="vante" data-project data-ratio="landscape">
+      <article class="project " id="vante" data-tags="ads" data-project data-ratio="landscape">
         <a class="frame" href="videos/vante-commercial.mp4" data-small="videos/vante-commercial-small.mp4" data-reveal="frame" aria-label="Play VANTÉ, 30 seconds">
           <img src="images/vante-commercial.webp" srcset="images/vante-commercial-small.webp 960w, images/vante-commercial.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" width="1920" height="1080" alt="A steel wristwatch with a midnight blue dial and the fictional brand name VANTÉ." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/vante-commercial.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -166,7 +176,7 @@
           <div><p class="description">A conceptual luxury watch advertisement focused on visual identity, product presentation and cinematic editing.</p><p class="note">Concept commercial for a fictional brand, 16:9</p></div>
         </div>
       </article>
-      <article class="project " id="storytelling" data-project data-ratio="landscape">
+      <article class="project " id="storytelling" data-tags="story" data-project data-ratio="landscape">
         <a class="frame" href="videos/the-click.mp4" data-small="videos/the-click-small.mp4" data-reveal="frame" aria-label="Play The Click, 54 seconds">
           <img src="images/the-click.webp" srcset="images/the-click-small.webp 960w, images/the-click.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" width="1920" height="1080" alt="The year 1959 painted on dark leather, crossed by a yellow seat belt strap next to old photographs." loading="lazy" decoding="async">
           <video muted loop playsinline preload="none" data-preview="videos/preview/the-click.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -200,11 +210,11 @@
     <div class="services-head"><h2 id="services-title" data-reveal>What I can edit for you</h2>
     <p data-reveal>For content creators, personal brands, entrepreneurs, real estate agents, builders and businesses. One video or a steady flow every month.</p></div>
     <ul>
-      <li data-reveal><a href="#tv" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#tv" data-tape="horizon" data-clip="videos/preview/horizon.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#tv" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#tv" data-tape="talking-head" data-clip="videos/preview/one-watch.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#tv" data-tape="storytelling" data-clip="videos/preview/the-click.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Watch it</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="horizon" data-clip="videos/preview/horizon.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Watch it</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Watch it</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="talking-head" data-clip="videos/preview/one-watch.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Watch it</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="storytelling" data-clip="videos/preview/the-click.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Watch it</em></a></li>
     </ul>
     <div class="peek" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
   </section>
@@ -212,15 +222,7 @@
   <section class="process" id="process" aria-labelledby="process-title">
     <div class="process-pin">
       <h2 id="process-title">How it works</h2>
-      <svg class="cassette" viewBox="0 0 900 480" aria-hidden="true">
-        <rect x="4" y="4" width="892" height="472" rx="22" fill="#10131d" stroke="#2c3350" stroke-width="3"/>
-        <rect x="24" y="24" width="852" height="432" rx="12" fill="none" stroke="#1d2338" stroke-width="3"/>
-        <rect x="250" y="52" width="400" height="150" rx="6" fill="#f4f1e8"/><rect x="250" y="52" width="400" height="26" rx="6" fill="#2440ff"/><path d="M274 150h352M274 182h352" stroke="#b9b4a4" stroke-width="2"/>
-        <text id="tape-label" x="276" y="138" fill="#16245c">Tell me the goal</text>
-        <g id="reel-a" transform="translate(210 312)"><circle r="118" fill="#05070d"/><circle class="wound" r="112" fill="#2a1a14"/><g class="spin"><circle r="42" fill="#e9e7df"/><path d="M0-42V-24M36-21L21-12M36 21L21 12M0 42V24M-36 21L-21 12M-36-21L-21-12" stroke="#10131d" stroke-width="9"/><circle r="17" fill="#10131d"/></g></g>
-        <g id="reel-b" transform="translate(690 312)"><circle r="118" fill="#05070d"/><circle class="wound" r="52" fill="#2a1a14"/><g class="spin"><circle r="42" fill="#e9e7df"/><path d="M0-42V-24M36-21L21-12M36 21L21 12M0 42V24M-36 21L-21 12M-36-21L-21-12" stroke="#10131d" stroke-width="9"/><circle r="17" fill="#10131d"/></g></g>
-        <path d="M60 438H840" stroke="#3b241b" stroke-width="7"/><path id="tape-run" d="M60 438H840" stroke="#5c78ff" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-      </svg>
+      <svg class="cassette" id="edit" viewBox="0 0 900 560" aria-hidden="true"></svg>
       <ol>
         <li><h3>Tell me the goal</h3><p>What the video is for, who should watch it and where it will be posted.</p></li>
         <li><h3>Send the footage</h3><p>Raw clips, voice-over, logo and any reference you like.</p></li>
@@ -266,7 +268,7 @@
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-title">
-    <p class="osd" aria-hidden="true"><span>STOP ■</span><span data-clock>00:00:00</span></p>
+    <p class="osd" aria-hidden="true"><span>Up next</span><span>Your video</span></p>
     <h2 id="contact-title" data-reveal>Let's create something worth watching.</h2>
     <p class="contact-lead" data-reveal>Have a project in mind? Get in touch and let's discuss how I can help bring your vision to life.</p>
     <p class="contact-cta" data-reveal><a class="button" href="https://wa.me/5581988805812?text=Hello%2C%20Tauan%21%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener" data-chat>Let's talk on WhatsApp</a></p>
@@ -303,8 +305,8 @@
 
 <script src="js/config.js?v=2" defer></script>
 <script src="js/viewer.js" defer></script>
-<script src="js/main.js?v=6" defer></script>
+<script src="js/main.js?v=7" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=25"></script>
+<script type="module" src="js/room.js?v=28"></script>
 </body>
 </html>

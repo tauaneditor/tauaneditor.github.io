@@ -3,9 +3,9 @@
 import * as T from "three";
 const RATIO = 700 / 1172, CELL = .04; // images/tauan.webp, size of one piece of the TV
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const HASH = `float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+const hash = up => `float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-  float turnOf(vec3 q){vec3 c=floor(q/${CELL.toFixed(3)}+100.37);return clamp((q.y+.34)/.9,0.,1.)*.6+h3(c)*.38;}`;
+  float turnOf(vec3 q){vec3 c=floor(q/${CELL.toFixed(3)}+100.37);return clamp(${up?"(.8-q.x)/1.6":"(q.y+.45)/.9"},0.,1.)*.6+h3(c)*.38;}`;
 // which tiles of the portrait are cubes right now: where the pointer passed, while loading, and once the scroll starts
 const OPEN = `uniform sampler2D trail;uniform mat4 pv;uniform vec3 O;uniform float K,form,cub;uniform vec2 N;
   float opened(vec2 id){vec2 g=(id+.5)/N;float h=h2(id);vec4 c=pv*vec4(O+vec3((g.x-.5)*${RATIO.toFixed(5)},g.y,0.)*K,1.);
@@ -28,7 +28,8 @@ export function trail(w = 96, h = 54) {
   } };
 }
 
-export function mosaic(photo, atlas, { cols, tv, tint, trail }) {
+export function mosaic(photo, atlas, { cols, tv, tint, trail, up }) {
+  const HASH = hash(up);
   const rows = Math.round(cols / RATIO), c = document.createElement("canvas"); c.width = cols; c.height = rows;
   const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(photo, 0, 0, cols, rows);
   const d = x.getImageData(0, 0, cols, rows).data, cells = [];
@@ -37,7 +38,7 @@ export function mosaic(photo, atlas, { cols, tv, tint, trail }) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, snap = v => (Math.floor(v / CELL + 100.37) - 99.87) * CELL;
   // every visible piece of the set gets at least one cube; the rest land on the front
   const spots = [], hx = tv.w / 2, hy = tv.h / 2, hz = tv.d / 2, each = (a, b, f) => { for (let i = -a + CELL / 2; i < a; i += CELL) for (let j = -b + CELL / 2; j < b; j += CELL) f(snap(i), snap(j)); };
-  each(hx, hy, (u, v) => { const dark = u > -.37 && u < .37 && v > -.16 && v < .26; spots.push([u, v, hz, dark ? tint.dark : tint.red]); }); each(hx, hz, (u, v) => { spots.push([u, hy, v, tint.red], [u, -hy, v, tint.red]); }); each(hz, hy, (u, v) => { spots.push([-hx, v, u, tint.red], [hx, v, u, tint.red]); });
+  each(hx, hy, (u, v) => { const dark = Math.abs(u) < hx - .02 && Math.abs(v) < hy - .02; spots.push([u, v, hz, dark ? tint.dark : tint.red]); }); each(hx, hz, (u, v) => { spots.push([u, hy, v, tint.red], [u, -hy, v, tint.red]); }); each(hz, hy, (u, v) => { spots.push([-hx, v, u, tint.red], [hx, v, u, tint.red]); });
   for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
   cells.forEach(([i, j, R, G, B], k) => { id.set([i, j], k * 2); r.set([rnd(), rnd(), rnd(), rnd()], k * 4); pc.set([R, G, B], k * 3); cell[k] = Math.floor(rnd() * 64); const s = spots[k % spots.length]; q.set(s.slice(0, 3), k * 3); qc.set(s[3], k * 3); });
   const geo = new T.InstancedBufferGeometry().copy(new T.BoxGeometry(1, 1, 1)); geo.instanceCount = n;
@@ -118,7 +119,8 @@ export function letters(trailTex, front) {
 }
 
 /* Lets the set exist only where its pieces have already landed, with a short glow on each new piece. */
-export function buildable(group) {
+export function buildable(group, up) {
+  const HASH = hash(up);
   const U = { built: { value: 0 }, unTv: { value: new T.Matrix4() } }, seen = new Set();
   group.traverse(o => { for (const m of [].concat(o.material || [])) { if (seen.has(m)) continue; seen.add(m); const old = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => { old?.call(m, s, r); s.uniforms.built = U.built; s.uniforms.unTv = U.unTv;
