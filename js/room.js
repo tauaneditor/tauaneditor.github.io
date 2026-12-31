@@ -29,8 +29,8 @@ const ART = {
   "real-estate": { bg: "#f3ead9", ink: "#fff", spine: "#c2551d", spineInk: "#fff", draw(x, w, h, im) {
     fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(60,20,0,.85)", .5); x.fillStyle = "#fff"; x.font = `${w * .27}px "Instrument Serif"`; x.textAlign = "left";
     ["more", "than", "walls"].forEach((s, i) => x.fillText(s, w * .08, h * .69 + i * w * .215)); } },
-  "talking-head": { bg: "#1a1713", spine: "#b9f000", spineInk: "#10140a", draw(x, w, h, im) {
-    fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(10,10,6,.9)", .55); x.textAlign = "center"; x.fillStyle = "#c4ff00"; x.font = `${w * .5}px "Six Caps"`; x.fillText("TALKING", w / 2, h * .76); x.fillStyle = "#fff"; x.fillText("HEAD", w / 2, h * .965 - w * .02); } },
+  "talking-head": { bg: "#14100d", spine: "#ff9d12", spineInk: "#1a0f02", draw(x, w, h, im) {
+    fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(10,7,5,.94)", .48); x.textAlign = "left"; x.fillStyle = "#f6eee2"; x.font = `800 ${w * .27}px "Hanken Grotesk"`; x.fillText("One", w * .06, h * .775); const g = x.createLinearGradient(0, h * .78, 0, h * .93); g.addColorStop(0, "#ffdb57"); g.addColorStop(1, "#ff8f14"); x.fillStyle = g; x.fillText("Watch", w * .055, h * .92); } },
   millionaire: { bg: "#0b0703", spine: "#c9962f", spineInk: "#1a1004", draw(x, w, h, im) {
     x.fillStyle = "#080502"; x.fillRect(0, 0, w, h); const H = w * im.height / im.width; x.drawImage(im, 0, 0, w, H); const g = x.createLinearGradient(0, h * .6, 0, h * .735); g.addColorStop(0, "rgba(8,5,2,0)"); g.addColorStop(1, "#080502"); x.fillStyle = g; x.fillRect(0, h * .6, w, h * .4);
     const k = x.createLinearGradient(0, h * .66, 0, h * .95); k.addColorStop(0, "#ffe9ae"); k.addColorStop(.5, "#d9a441"); k.addColorStop(1, "#f6d98c"); x.fillStyle = k; x.textAlign = "center"; x.font = `600 ${w * .155}px "Playfair Display"`; x.fillText("Millionaire", w / 2, h * .84); x.font = `500 ${w * .115}px "Playfair Display"`; x.fillText("fast track", w / 2, h * .925); } },
@@ -65,7 +65,7 @@ async function start() {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 20);
   scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42; // the canvas is transparent: the headline is real text behind it
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=4"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp`)),
+  const [me, bits, ...arts] = await Promise.all([img("images/tauan.webp?v=4"), img("images/tiles.webp"), ...projects.map(p => img(`images/tapes/${p.id}.webp?v=2`)),
     ...['100px "Six Caps"', '100px "Instrument Serif"', '600 60px "Playfair Display"', '700 60px "Caveat"', '60px "VT323"', '800 60px "Hanken Grotesk"', '900 60px "Hanken Grotesk"'].map(f => document.fonts.load(f, "AÉ")), document.fonts.load('100px "League Gothic"', "PORT")]);
 
   const std = (color, rough = .7, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...more });

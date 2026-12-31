@@ -23,7 +23,7 @@
 <link rel="preload" href="fonts/LeagueGothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Hanken.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -133,15 +133,15 @@
           <div><p class="description">A luxury property film built on rhythm: speed ramps, titles set inside the scene and sound design that follows the narration.</p><p class="note">Concept edit, 16:9. Footage by Alef Morais, via Pexels.</p></div>
         </div>
       </article>
-      <article class="project project--tall" id="talking-head" data-project data-ratio="portrait">
-        <a class="frame" href="videos/talking-head.mp4" data-small="videos/talking-head-small.mp4" data-reveal="frame" aria-label="Play Talking Head Edit, 40 seconds">
-          <img src="images/talking-head.webp" srcset="images/talking-head-small.webp 540w, images/talking-head.webp 1080w" sizes="(max-width: 760px) 100vw, 40vw" width="1080" height="1920" alt="A woman speaking into a microphone, the word CAMERA set in tall letters behind her head." loading="lazy" decoding="async">
-          <video muted loop playsinline preload="none" data-preview="videos/preview/talking-head.mp4" aria-hidden="true" tabindex="-1"></video>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:40</time></span>
+      <article class="project project--lead" id="talking-head" data-project data-ratio="landscape">
+        <a class="frame" href="videos/one-watch.mp4" data-small="videos/one-watch-small.mp4" data-reveal="frame" aria-label="Play One Watch, 36 seconds">
+          <img src="images/one-watch.webp" srcset="images/one-watch-small.webp 960w, images/one-watch.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A man holding up a gold watch, a giant 3D watch and the words one watch behind him." loading="lazy" decoding="async">
+          <video muted loop playsinline preload="none" data-preview="videos/preview/one-watch.mp4" aria-hidden="true" tabindex="-1"></video>
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><time>0:36</time></span>
         </a>
         <div class="info">
-          <div><h3 data-title="Talking Head Edit" data-short="Talking Head">Talking Head Edit</h3><p class="category">Social media / Content</p></div>
-          <div><p class="description">Dynamic talking-head editing focused on pacing, subtitles, visual engagement and storytelling.</p><p class="note">Concept edit, vertical 9:16</p></div>
+          <div><h3 data-title="One Watch">One Watch</h3><p class="category">Talking head / Personal brand</p></div>
+          <div><p class="description">Thirty-six seconds of someone talking, turned into a story. A 3D watch changes behind him as he grows up, and the question from the first second is answered in the last one.</p><p class="note">Concept edit, 16:9. Practice footage of Iman Gadzhi.</p></div>
         </div>
       </article>
       <article class="project" id="millionaire" data-project data-ratio="portrait">
@@ -188,8 +188,8 @@
       <p data-reveal>Drag across the video. One side is the clip as it was filmed, the other is the finished edit, playing the same second.</p>
       <a class="link" href="#talking-head" data-open="talking-head" data-reveal>Watch the full edit</a>
     </div>
-    <div class="slider" id="slider" data-src="videos/preview/compare.mp4" data-poster="images/compare.webp">
-      <canvas width="540" height="960" aria-hidden="true"></canvas>
+    <div class="slider" id="slider" data-src="videos/preview/compare-watch.mp4" data-poster="images/compare-watch.webp">
+      <canvas width="960" height="540" aria-hidden="true"></canvas>
       <span class="tag tag--raw" aria-hidden="true">As filmed</span><span class="tag tag--cut" aria-hidden="true">Edited</span>
       <i class="handle" aria-hidden="true"><svg viewBox="0 0 40 20"><path d="M12 4l-6 6 6 6M28 4l6 6-6 6"/></svg></i>
       <input type="range" min="0" max="100" value="50" aria-label="Compare the filmed clip with the finished edit">
@@ -203,7 +203,7 @@
       <li data-reveal><a href="#tv" data-tape="vante" data-clip="videos/preview/vante-commercial.mp4"><b>Commercial</b><span>Product films and ads cut to music, with sound design.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#tv" data-tape="real-estate" data-clip="videos/preview/real-estate.mp4"><b>Real estate</b><span>Property films that sell the feeling of living there, not just the rooms.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#tv" data-tape="millionaire" data-clip="videos/preview/millionaire.mp4"><b>Short-form</b><span>Vertical edits for Reels, TikTok and Shorts, with a hook in the first second.</span><em>Play the tape</em></a></li>
-      <li data-reveal><a href="#tv" data-tape="talking-head" data-clip="videos/preview/compare.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
+      <li data-reveal><a href="#tv" data-tape="talking-head" data-clip="videos/preview/one-watch.mp4"><b>Talking head</b><span>Clean cuts, captions and motion graphics that support what you say.</span><em>Play the tape</em></a></li>
       <li data-reveal><a href="#tv" data-tape="storytelling" data-clip="videos/preview/storytelling-edison.mp4"><b>Storytelling</b><span>Documentary-style pieces built from narration, archive images and sound.</span><em>Play the tape</em></a></li>
     </ul>
     <div class="peek" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
@@ -303,8 +303,8 @@
 
 <script src="js/config.js?v=2" defer></script>
 <script src="js/viewer.js" defer></script>
-<script src="js/main.js?v=5" defer></script>
+<script src="js/main.js?v=6" defer></script>
 <script src="js/compare.js" defer></script>
-<script type="module" src="js/room.js?v=22"></script>
+<script type="module" src="js/room.js?v=23"></script>
 </body>
 </html>
