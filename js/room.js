@@ -26,9 +26,7 @@ const ART = {
     x.fillStyle = "#174a3e"; x.fillRect(0, 0, w, h); const s = w * 1.3 / im.width; x.drawImage(im, 0, 0, im.width, 560, -w * .125, 0, im.width * s, 560 * s);
     const g = x.createLinearGradient(0, h * .36, 0, h * .5); g.addColorStop(0, "rgba(23,74,62,0)"); g.addColorStop(1, "#174a3e"); x.fillStyle = g; x.fillRect(0, h * .36, w, h * .64);
     x.fillStyle = "#f7ecd2"; x.textAlign = "center"; x.font = `${w * .33}px "Instrument Serif"`; x.fillText("Horizon", w / 2, h * .72); x.fillStyle = "#f2c766"; x.font = `${w * .115}px "Instrument Serif"`; spaced(x, "ESTATES", w / 2, h * .82, w * .045); } },
-  "real-estate": { bg: "#f3ead9", ink: "#fff", spine: "#c2551d", spineInk: "#fff", draw(x, w, h, im) {
-    fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(60,20,0,.85)", .5); x.fillStyle = "#fff"; x.font = `${w * .27}px "Instrument Serif"`; x.textAlign = "left";
-    ["more", "than", "walls"].forEach((s, i) => x.fillText(s, w * .08, h * .69 + i * w * .215)); } },
+  elbow: { bg: "#1230f0", spine: "#ffc60a", spineInk: "#050a40", draw(x, w, h, im) { fill(x, im, 0, 0, w, h); } },
   "talking-head": { bg: "#14100d", spine: "#ff9d12", spineInk: "#1a0f02", draw(x, w, h, im) {
     fill(x, im, 0, 0, w, h); shade(x, w, h, "rgba(10,7,5,.94)", .48); x.textAlign = "left"; x.fillStyle = "#f6eee2"; x.font = `800 ${w * .27}px "Hanken Grotesk"`; x.fillText("One", w * .06, h * .775); const g = x.createLinearGradient(0, h * .78, 0, h * .93); g.addColorStop(0, "#ffdb57"); g.addColorStop(1, "#ff8f14"); x.fillStyle = g; x.fillText("Watch", w * .055, h * .92); } },
   millionaire: { bg: "#0b0703", spine: "#c9962f", spineInk: "#1a1004", draw(x, w, h, im) {
